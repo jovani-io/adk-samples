@@ -100,8 +100,8 @@ flowchart LR
 matters; many sources and consumers.
 **Avoid when.** Changes are rare and a daily batch is fine (C4 is simpler).
 
-**Trade-offs.** Responsive, decoupled and scalable. The costs are distributed-
-systems complexity (ordering, duplicates, replay) and harder end-to-end
+**Trade-offs.** Responsive, decoupled and scalable. The costs are
+distributed-systems complexity (ordering, duplicates, replay) and harder end-to-end
 debugging.
 
 **Production checklist**
@@ -241,8 +241,8 @@ state management; changing agent versions mid-task needs a plan.
 - [ ] Versioning: in-flight tasks continue on the version they started with, or migrate explicitly.
 - [ ] SLA timers, reminders and escalation for stalled waits (E3).
 
-**Examples.** *Business:* supplier onboarding over two weeks. *Personal:* home-
-move assistant coordinating utilities, address changes and deliveries.
+**Examples.** *Business:* supplier onboarding over two weeks. *Personal:*
+home-move assistant coordinating utilities, address changes and deliveries.
 *Societal:* disability-benefit application tracking documents and
 appointments. *Environmental:* carbon-credit verification waiting on field
 measurements and auditor sign-off.
