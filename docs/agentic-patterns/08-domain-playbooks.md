@@ -1,0 +1,307 @@
+# 8. Domain Playbooks
+
+[← 7b. Production engineering](07b-production-patterns.md) · [Guide index](README.md) · Next: [9. Case study →](09-case-study-realtime-logistics.md)
+
+Each playbook is a reference design: the job, the pattern stack, the
+architecture, where people stay in control, the main risks, and how to measure
+success. Use them as starting points and adjust with the method in
+[chapter 1](01-choosing-patterns.md#16-a-step-by-step-design-method).
+
+| # | Playbook | Domain | Core recipe |
+| --- | --- | --- | --- |
+| 8.1 | Accounts payable automation | Business | Document pipeline |
+| 8.2 | Customer support | Business | Grounded assistant + hand-off |
+| 8.3 | Supply-chain disruption response | Business | Operations copilot ([case study](09-case-study-realtime-logistics.md)) |
+| 8.4 | Personal life-admin agent | Personal | Personal agent |
+| 8.5 | Adaptive learning tutor | Personal / education | Real-time conversational |
+| 8.6 | Public benefits navigator | Societal | Grounded assistant + durable case |
+| 8.7 | Clinical documentation and care coordination | Societal / health | Document pipeline + propose–approve |
+| 8.8 | Disaster response coordination | Societal | Blackboard + event-driven |
+| 8.9 | Flood and wildfire early warning | Environmental | Autonomous monitor |
+| 8.10 | Sustainability (ESG) reporting | Environmental / business | Research and synthesis + critic |
+| 8.11 | Regenerative farming advisor | Environmental / personal | Ambient + personal agent |
+| 8.12 | Scientific literature review | Research | Research and synthesis |
+
+---
+
+## 8.1 Accounts payable automation (Business)
+
+**Job story.** When supplier invoices arrive by email or portal, capture, check
+and post them, so finance only handles exceptions.
+
+**Pattern stack.** C2 (new invoice event) → B1 pipeline (extract → validate →
+match → code → post) → B2 (parallel checks) → A4 (critic on extraction) → F5
+(tolerances) → E1 (exceptions only) → E4 (expand auto-posting) → F6.
+
+```mermaid
+flowchart LR
+    In[[Invoice received]] --> X[Extract fields<br/>small model]
+    X --> V{Schema + checksum<br/>validation F5}
+    V --> P2
+    subgraph P2[Parallel checks B2]
+        M[3-way match PO/receipt]
+        D[Duplicate check]
+        S[Supplier risk]
+    end
+    P2 --> G{Policy gate F5}
+    G -- within tolerance --> Post[Auto-post]
+    G -- exception --> Q[Approval queue E1<br/>with suggested fix]
+```
+
+| Action | Oversight |
+| --- | --- |
+| Extract and code an invoice | Autonomous, sampled (E2) |
+| Post an invoice within tolerance | Autonomous (after the E4 ramp) |
+| Post an exception, change supplier bank details | E1 + two-person rule |
+
+**Key risks.** Invoice fraud (changed bank details), prompt injection in PDF
+text (F3), duplicate payment. **KPIs.** Straight-through rate, exception
+handling time, cost per invoice, duplicate or fraudulent payments prevented.
+
+---
+
+## 8.2 Customer support (Business)
+
+**Job story.** When a customer contacts us on any channel, resolve the issue
+with accurate, policy-compliant help, and hand over to a person seamlessly when
+needed.
+
+**Pattern stack.** C1/C3 → A2 router → B4 hand-off between specialists → A1
+tools (orders, accounts) → A5 (policy and knowledge base) → D2 (customer
+memory) → F1 + F5 (refund limits) → E3 escalation → G1/G2.
+
+```mermaid
+flowchart LR
+    Ch([Chat / voice / email]) --> R{Router A2}
+    R --> O[Orders agent]
+    R --> B[Billing agent]
+    R --> T[Tech support agent]
+    O <-->|hand-off B4| B
+    B <-->|hand-off| T
+    O & B & T --> KB[(Knowledge A5)]
+    O & B & T -->|refund / credit| PG{Policy gate F5}
+    O & B & T -->|escalate E3| H([Human agent<br/>with summary])
+```
+
+**Key risks.** Wrong policy answers (mitigate with grounding and citations),
+unauthorised refunds (F5), customers trapped with the bot (E3 always
+reachable). **KPIs.** Resolution without human, CSAT, escalation quality,
+policy-violation rate, cost per contact.
+
+---
+
+## 8.3 Supply-chain disruption response (Business)
+
+See the full [case study](09-case-study-realtime-logistics.md) and the runnable
+[realtime-logistics](../../python/agents/realtime-logistics) sample.
+**Stack.** C2 + D3 + A1 + E1 + F5 + F6 + F7 + G5.
+
+---
+
+## 8.4 Personal life-admin agent (Personal)
+
+**Job story.** When things land in my inbox and calendar, keep my commitments,
+bills and plans in order, and only interrupt me for decisions.
+
+**Pattern stack.** C1 (chat) + C4 (morning sweep) → B3 coordinator (email,
+calendar, finance, travel specialists) → C6 MCP connectors → D2 memory (my
+preferences) → F2 (read and draft rights only) → F3 (email content is
+untrusted) → E1 (send, pay, book) → E4.
+
+```mermaid
+flowchart TB
+    Sweep[C4 Morning sweep] --> C[Coordinator]
+    Me([Me, chat]) --> C
+    C --> E[Email agent<br/>read, draft]
+    C --> Cal[Calendar agent]
+    C --> F[Finance agent<br/>read-only]
+    E & Cal & F --> MCP[MCP connectors C6]
+    C --> Mem[(My preferences D2)]
+    C --> Prop[Proposals: send, pay, book] --> Me
+```
+
+**Key risks.** Prompt injection through email (the main threat; use F3
+quarantine extraction), privacy, mistaken payments. **KPIs.** Hours saved per
+week, missed deadlines, proposals accepted unchanged, incidents.
+
+---
+
+## 8.5 Adaptive learning tutor (Personal / education)
+
+**Job story.** When a learner practises, explain and question them at the
+right level, remember their misconceptions, and keep teachers informed.
+
+**Pattern stack.** C3 live voice/text → A1 (exercise and solver tools) → A4
+critic (checks explanations for correctness) → D2 (learner model) → F1
+(age-appropriate content) → E3 (escalate wellbeing concerns to an adult) →
+C4 (weekly teacher digest).
+
+**Design notes.** Use the Socratic approach in instructions (guide, don't
+just answer). Check maths and code with tools, not the model. Store the learner
+model as structured mastery estimates, not chat logs.
+**Key risks.** Wrong explanations, over-reliance, child safety and data
+protection. **KPIs.** Learning gains (pre/post), engagement, teacher-rated
+helpfulness, safety incidents.
+
+---
+
+## 8.6 Public benefits navigator (Societal)
+
+**Job story.** When a resident asks what support they are entitled to, explain
+their options in plain language, help them apply, and track the application
+until a decision is made.
+
+**Pattern stack.** C1 (web, SMS, phone via C3) → A5 (legislation and
+guidance, with citations) → F5 (eligibility rules as code: the agent explains,
+the rules engine decides) → C5 durable application case → E1 (caseworker
+decides) → E3 (vulnerable residents to a person) → F6 (explainable decisions)
+→ accessibility and multilingual support.
+
+```mermaid
+flowchart LR
+    R([Resident]) --> A[Navigator agent]
+    A --> KB[(Guidance A5)]
+    A --> Rules{Eligibility rules<br/>engine F5}
+    A --> Case[Durable case C5<br/>docs, deadlines, reminders]
+    Case --> CW([Caseworker decides E1])
+    A -->|distress / complexity| Human([Advisor E3])
+```
+
+**Key risks.** Wrongly discouraging eligible people (measure false negatives),
+bias, privacy, digital exclusion (offer phone and in-person routes).
+**KPIs.** Take-up of entitlements, time to decision, error rate, satisfaction
+across demographic groups.
+
+---
+
+## 8.7 Clinical documentation and care coordination (Societal / health)
+
+**Job story.** When a clinician finishes a consultation, draft the note,
+referrals and follow-up tasks for the clinician to review, so they spend more
+time with patients.
+
+**Pattern stack.** C3 (ambient transcription, with consent) → B1 (transcribe →
+structure → code) → A5 (guidelines) → A4 critic (completeness and
+contraindication checks with deterministic drug-interaction tools) → E1 (the
+clinician signs everything) → F2 (record access as the clinician) → F6 → G1
+with clinical reviewers.
+
+**Design notes.** The agent **never** places orders by itself. Show the source
+transcript span for each statement in the note. Use deterministic tools for
+dosing and interactions.
+**Key risks.** Wrong facts in the note, privacy, automation bias (clinicians
+signing without reading). **KPIs.** Documentation time, note accuracy (audited),
+clinician edits per note, patient safety events.
+
+---
+
+## 8.8 Disaster response coordination (Societal)
+
+**Job story.** When a disaster unfolds, maintain one shared, current picture of
+needs, resources and risks, and propose allocations to coordinators.
+
+**Pattern stack.** C2 (social media, 911/112 logs, sensors, field reports) → B7
+blackboard (common operating picture) → B2 specialists (triage, logistics,
+shelters, communications) → B6 ensemble for verifying uncertain reports → E1
+(coordinators allocate resources) → C7 (inter-agency agents) → F3 (rumours and
+misinformation are untrusted) → F7.
+
+```mermaid
+flowchart TB
+    Feeds[[Reports, sensors, social, field teams]] --> F[Filter + verify]
+    F --> BB[(Common operating picture B7)]
+    T[Triage agent] <--> BB
+    L[Logistics agent] <--> BB
+    S[Shelter agent] <--> BB
+    Comms[Public comms agent] <--> BB
+    BB --> Coord([Coordinators approve E1])
+    BB <-->|A2A C7| Other[Other agencies' agents]
+```
+
+**Key risks.** Misinformation, overloaded people, connectivity loss (offline
+fallback). **KPIs.** Time from report to response, unmet-needs backlog,
+duplicate dispatches avoided.
+
+---
+
+## 8.9 Flood and wildfire early warning (Environmental)
+
+**Job story.** When environmental conditions point to a rising hazard, detect
+it early, assess who and what is exposed, and prepare warnings and response
+actions for authorities.
+
+**Pattern stack.** C4 + C2 (satellite hotspots, river gauges, weather models,
+IoT sensors) → filter (thresholds, persistence checks) → D3 (hazard and
+exposure state) → B2 (hazard, exposure, vulnerable-population analyses in
+parallel) → B6 ensemble on uncertain detections → E1 (authority issues the
+warning) → E2 (automatic pre-alerts to duty officers) → F7 (rate limits on
+public alerts) → G5 (rules-based fallback thresholds).
+
+```mermaid
+flowchart LR
+    Sat[[Satellite hotspots]] --> Filt
+    Gauge[[River gauges / IoT]] --> Filt
+    Wx[[Forecast models, polled]] --> Filt
+    Filt[Threshold + persistence filter] --> WS[(Hazard + exposure state D3)]
+    Filt -->|candidate event| P2[Parallel assessment B2]
+    P2 --> Ens{Ensemble confidence B6}
+    Ens -- high --> Draft[Draft warning + actions]
+    Ens -- low --> Duty([Duty officer review E2])
+    Draft --> Auth([Authority approves E1]) --> Pub[Public alert channels]
+```
+
+**Key risks.** False alarms wear down public trust; missed events cost lives;
+the gap between data latency and warning time. **KPIs.** Lead time, false alarm
+rate, detection rate, reach of warnings to the population at risk.
+
+---
+
+## 8.10 Sustainability (ESG) reporting (Environmental / business)
+
+**Job story.** When the reporting cycle starts, gather emissions and
+sustainability data from across the business, draft disclosures that comply
+with the framework, and make every claim traceable to evidence.
+
+**Pattern stack.** A3 planner (map the framework's requirements to data
+sources) → B2 (collect by site and scope in parallel) → A5 (framework
+standards) → B1 (calculate with deterministic emission-factor code, never the
+LLM) → A4 critic (catch unsupported claims and greenwashing language) → F6
+(evidence chain) → E1 (sustainability lead and auditor sign off).
+
+**Key risks.** Calculation errors (keep maths in code), unsupported claims,
+data gaps hidden by fluent prose (the critic flags them explicitly). **KPIs.**
+Reporting cycle time, audit findings, share of claims linked to evidence.
+
+---
+
+## 8.11 Regenerative farming advisor (Environmental / personal)
+
+**Job story.** When conditions on my farm change, tell me what to do this week
+for yield and soil health, in my language, even with poor connectivity.
+
+**Pattern stack.** C4 weekly sweep + C2 (sensor and weather alerts) → A1 (soil,
+weather, market and pest tools) → A5 (agronomy guidance, local knowledge) →
+D2 (field history) → A4 critic (check advice against local regulations and
+safety of inputs) → channels such as SMS and voice (C3) → E1 for purchases.
+
+**Design notes.** Make it work offline or over SMS; use units and crop names in
+the local language; cite local extension services and escalate to them (E3).
+**KPIs.** Adoption of advice, yield and soil-carbon indicators, input costs,
+water use.
+
+---
+
+## 8.12 Scientific literature review (Research)
+
+**Job story.** When a researcher poses a question, find, screen and synthesise
+the relevant literature with transparent, reproducible methods.
+
+**Pattern stack.** A3 planner (search strategy, inclusion criteria; researcher
+approves via E1) → B2 parallel screening of abstracts → B6 double screening by
+two models, with disagreements to a person → A5 full-text extraction with
+citations → A4 critic (claims checked against sources) → D1 (PRISMA-style
+counts in state) → F6 (reproducible log).
+
+**KPIs.** Screening recall compared with human reviewers, time saved,
+extraction accuracy, reproducibility.
+**In this repo.** [academic-research](../../python/agents/academic-research), [gemini-fullstack](../../python/agents/gemini-fullstack).

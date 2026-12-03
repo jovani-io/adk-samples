@@ -14,8 +14,13 @@ This repo contains ADK sample agents for both **Python** and **Java.** Navigate 
 
 To learn more, check out the [ADK Documentation](https://google.github.io/adk-docs/), and the GitHub repositories for [ADK Python](https://github.com/google/adk-python) and [ADK Java](https://github.com/google/adk-java). 
 
+## 📐 Agentic Architecture Patterns Guide
+Designing your own agent system? The **[Agentic Architecture Patterns guidebook](docs/agentic-patterns/)** catalogs 41 patterns (reasoning, orchestration, runtime, memory, human oversight, safety and production engineering). It shows when to use each one, how to combine them for business, personal, societal and environmental use cases, and which samples in this repo show each pattern.
+
 ## 🌳 Repository Structure
 ```bash
+├── docs
+│   └── agentic-patterns
 ├── java
 │   ├── agents
 │   │   ├── software-bug-assistant
