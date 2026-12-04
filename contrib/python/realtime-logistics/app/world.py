@@ -277,7 +277,10 @@ def build_demo_world() -> World:
     ]
     skus = ["PUMP-200", "VALVE-7"]
     for i, (tid, src, dst, customer) in enumerate(routes):
-        path, minutes = w.shortest_path(src, dst)
+        route = w.shortest_path(src, dst)
+        if route is None:
+            raise RuntimeError(f"no seed route {src} -> {dst}")
+        path, minutes = route
         t = Truck(tid, path)
         sid = f"SHP-{1001 + i}"
         slack = 25 + (i * 7) % 40  # some SLAs are tight, some are relaxed

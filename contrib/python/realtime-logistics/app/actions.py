@@ -28,7 +28,7 @@ from itertools import pairwise
 from typing import Any
 
 from .bus import AGENT_ACTIONS
-from .world import Shipment, Truck, World, edge_key
+from .world import Truck, World, edge_key
 
 
 @dataclass
@@ -155,7 +155,7 @@ class ActionStore:
                 f"{new_id} dispatched from {depot.city} with {s.qty}x {s.sku}"
             )
         if a.kind == "notify":
-            s: Shipment = w.shipments[a.target]
+            s = w.shipments[a.target]
             return f"SMS to {s.customer} ({s.phone}) sent (simulated)"
         raise ValueError(f"unknown action kind {a.kind}")
 

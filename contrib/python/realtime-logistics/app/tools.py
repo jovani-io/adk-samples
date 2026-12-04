@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import math
 from itertools import pairwise
+from typing import Any
 
 from .runtime import get_runtime
 from .world import edge_key
@@ -119,12 +120,17 @@ def find_reroute_options(truck_id: str) -> dict:
         )
     deadlines = [w.shipments[s].sla_deadline_min for s in t.shipments]
 
-    options, seen = [], set()
+    options: list[dict[str, Any]] = []
+    seen: set[tuple[str, ...]] = set()
     current_roads = {
         w.edges[edge_key(x, y)].road for x, y in pairwise(t.path[1:])
     }
     for start, prefix, lead, u_turn in starts:
-        for avoid in [set()] + [{r} for r in sorted(current_roads)]:
+        avoid_sets: list[set[str]] = [
+            set(),
+            *({r} for r in sorted(current_roads)),
+        ]
+        for avoid in avoid_sets:
             route = w.shortest_path(start, dest, avoid_roads=avoid)
             if not route:
                 continue

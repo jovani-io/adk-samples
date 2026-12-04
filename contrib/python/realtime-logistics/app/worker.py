@@ -26,10 +26,14 @@ from __future__ import annotations
 import json
 import logging
 import os
+from typing import TYPE_CHECKING
 
 from . import tools
 from .bus import AGENT_TRIGGERS, AGENT_UPDATES, Message
 from .runtime import Runtime
+
+if TYPE_CHECKING:
+    from google.adk.runners import InMemoryRunner
 
 log = logging.getLogger(__name__)
 APP_NAME = "realtime_logistics"
@@ -58,7 +62,7 @@ class AgentWorker:
     def __init__(self, rt: Runtime, mode: str | None = None) -> None:
         self.rt = rt
         self.mode = mode or detect_mode()
-        self._runner = None
+        self._runner: InMemoryRunner | None = None
         self._session_id: str | None = None
 
     async def emit(self, kind: str, **data) -> None:
@@ -99,16 +103,18 @@ class AgentWorker:
             raise RuntimeError(
                 "LLM mode needs MODEL_NAME set in .env (see .env.example)."
             )
-        if self._runner is None:
-            self._runner = InMemoryRunner(agent=root_agent, app_name=APP_NAME)
-            session = await self._runner.session_service.create_session(
+        runner = self._runner
+        if runner is None:
+            runner = InMemoryRunner(agent=root_agent, app_name=APP_NAME)
+            self._runner = runner
+            session = await runner.session_service.create_session(
                 app_name=APP_NAME, user_id="dispatcher"
             )
             self._session_id = session.id
         content = types.Content(
             role="user", parts=[types.Part(text=describe_trigger(msg))]
         )
-        async for event in self._runner.run_async(
+        async for event in runner.run_async(
             user_id="dispatcher",
             session_id=self._session_id,
             new_message=content,
