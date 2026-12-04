@@ -22,6 +22,7 @@ success. Use them as starting points and adjust with the method in
 | 8.11 | Regenerative farming advisor | Environmental / personal | Ambient + personal agent |
 | 8.12 | Scientific literature review | Research | Research and synthesis |
 | 8.13 | Remote patient monitoring and care escalation | Societal / health | Operations copilot + escalation |
+| 8.14 | Patient-facing symptom triage and care navigation | Societal / health | Grounded assistant + escalation |
 
 ---
 
@@ -377,3 +378,78 @@ admissions and 30-day readmissions; alerts per nurse per day and the share
 that led to action; patients still taking readings after 90 days; patient
 experience; every outcome measured per subgroup (age, ethnicity, language).
 **In this repo.** [realtime-logistics](../../contrib/python/realtime-logistics) (the same event → filter → live state → propose–approve skeleton), [ambient-expense-agent](../../core/python/ambient-expense-agent) (a workflow that pauses for a reviewer), [adk-voice-agent](../../core/python/adk-voice-agent) (voice check-ins), [cross-session-memory](../../core/python/cross-session-memory) (memory across conversations).
+
+---
+
+## 8.14 Patient-facing symptom triage and care navigation (Societal / health)
+
+**Job story.** When someone feels unwell and isn't sure what to do, ask the
+right questions, direct them to the right level of care (emergency, urgent,
+a routine appointment, a pharmacist or self-care), and hand over a clear
+summary, so they get timely care and services aren't overloaded.
+
+**Pattern stack.** C1 or C3 (chat or voice) → F5 emergency screen on every
+message → A1 triage agent that asks, clarifies and extracts → D1 (structured
+symptoms in state) → F5 (a validated triage protocol sets the care level) →
+A5 (approved patient content, with sources) → F1 (no diagnosis, no
+prescribing) → E3 (nurse line for uncertainty, distress or anything out of
+scope) → A4 (summary checked against the conversation) → F2 (record access
+only after an identity check) → F3 → F6 → G1 (clinician-reviewed evals).
+
+```mermaid
+flowchart LR
+    Pt([Patient<br/>chat or voice]) --> Scr{Emergency screen F5<br/>every message}
+    Scr -->|red flag| Em[Call emergency services now]
+    Scr -->|no red flags| Ag[Triage agent A1<br/>asks, clarifies, extracts]
+    Ag <-->|questions| Pt
+    Ag -->|structured symptoms D1| Proto{Validated triage<br/>protocol F5}
+    Proto --> Disp[Care level +<br/>what to do if worse]
+    Disp -->|urgent or routine| Book[Offer appointment<br/>or nurse call-back]
+    Disp -->|self-care| Info[Approved self-care<br/>content A5]
+    Ag -->|unsure, distress,<br/>out of scope| Nurse([Nurse line E3])
+    Book --> Sum[Summary for clinician<br/>checked by A4]
+```
+
+| Action | Oversight |
+| --- | --- |
+| Ask questions, explain the next step | Autonomous, using approved content only (A5, F1) |
+| Advise calling emergency services | Deterministic emergency screen on every message (F5); the model can trigger it but never overrule it |
+| Choose the care level | The validated protocol, from the structured answers (F5); the model never assigns a lower level |
+| Book an appointment or call-back | Autonomous after the patient confirms; logged (F6) |
+| Diagnose, prescribe, or advise stopping a medicine | Never; hand over to a clinician (E3) |
+
+**Design notes.**
+- **The model talks, the protocol decides.** The model makes the conversation
+  natural and turns free text into structured answers; a clinically validated
+  protocol in code chooses the care level. When answers are unclear, choose
+  the higher level.
+- **Screen every message, not just the first.** Emergency symptoms often come
+  up halfway through ("…and now my arm feels numb"). The screen runs on each
+  turn, before the model.
+- **Always say what to do if things get worse.** Every outcome includes
+  safety-netting advice: which symptoms mean "seek help now", and how.
+- **No dead ends.** A person is always one step away, and the hand-over
+  carries the summary so the patient doesn't have to repeat themselves (E3).
+- **Patients can't talk the agent down.** Requests such as "just tell me it's
+  fine" or pasted text with instructions are treated as data (F3). Nothing in
+  the conversation lowers the protocol's care level.
+- **Different people, different protocols.** Children, pregnancy and people
+  answering for someone else (parents, carers) follow their own question sets.
+  Support plain language, other languages and voice.
+- **Identity is optional for advice, required for records.** Anyone can get
+  triage advice; reading the health record or booking needs an identity check,
+  and access is scoped to that patient (F2).
+- **Regulation comes first.** As in 8.13, triage software is often regulated as
+  a medical device. It needs a clinical safety case and testing against
+  clinician triage before launch. For patients already enrolled in home
+  monitoring, see 8.13.
+
+**Key risks.** Under-triage (sending someone who needs urgent care to
+self-care) is the most serious; over-triage that overloads emergency
+departments; invented medical advice; bias across groups (for example,
+heart-attack symptoms that present differently in women); privacy breaches.
+**KPIs.** Under-triage and over-triage rates against clinician review;
+share of conversations completed versus handed over; time to appropriate
+care; low-urgency emergency-department visits; patient understanding of the
+advice; every measure reported per subgroup (age, sex, language).
+**In this repo.** [safety-plugins](../../core/python/safety-plugins) (guardrails before and after the model), [rag-agent-search](../../core/python/rag-agent-search) (answers grounded in approved content), [adk-voice-agent](../../core/python/adk-voice-agent) (voice conversations), [staged-ui-widgets](../../contrib/python/staged-ui-widgets) (showing care options and appointment slots as widgets, E5).
