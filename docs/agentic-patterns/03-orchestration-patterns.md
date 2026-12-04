@@ -55,9 +55,10 @@ ledger. *Personal:* receipt photo → expense entry. *Societal:* permit
 application intake → completeness check → caseworker summary. *Environmental:*
 satellite image → land-cover classification → deforestation alert.
 
-**In ADK.** `SequentialAgent(sub_agents=[...])` with `output_key` on each step
-and `{key}` templating in the next step's instruction. ADK 2.x: graph
-`Workflow` with `FunctionNode`s for code steps.
+**In ADK.** ADK 2.x graph `Workflow` with `edges=[...]`: plain functions as code
+steps and `Agent` nodes only where judgement is needed. In 1.x style:
+`SequentialAgent(sub_agents=[...])` with `output_key` on each step and `{key}`
+templating in the next step's instruction.
 **In this repo.** [llm-auditor](../../contrib/python/llm-auditor), [google-trends-agent](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/google-trends-agent)†.
 **Related.** B2, D1, F5.
 
@@ -260,10 +261,12 @@ translating public-health notices until back-translation checks pass.
 *Environmental:* optimising building HVAC schedules in a simulator until an
 energy-saving target is met.
 
-**In ADK.** `LoopAgent(sub_agents=[generator, evaluator], max_iterations=N)`.
-The evaluator stops the loop with the `exit_loop` tool (sets
-`actions.escalate=True`).
-**In this repo.** [image-scoring](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/image-scoring)†, [blog-writer](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/blog-writer)†, [machine-learning-engineering](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/machine-learning-engineering)†, [deep-search](../../core/python/deep-search).
+**In ADK.** ADK 2.x graph `Workflow` with a conditional edge from the evaluator
+back to the generator (for example `{"continue": generate, "done": report}`),
+with the budget kept in state by a function node. In 1.x style:
+`LoopAgent(sub_agents=[generator, evaluator], max_iterations=N)`; the evaluator
+stops the loop with the `exit_loop` tool (sets `actions.escalate=True`).
+**In this repo.** [code-security-fixer](../../contrib/python/code-security-fixer), [evolutionary-llm-optimizer](../../contrib/python/evolutionary-llm-optimizer) (both loop on a graph `Workflow` until a deterministic check passes or the budget runs out), [image-scoring](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/image-scoring)†, [blog-writer](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/blog-writer)†, [machine-learning-engineering](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/machine-learning-engineering)†, [deep-search](../../core/python/deep-search).
 **Related.** A4, F7, G1.
 
 ---

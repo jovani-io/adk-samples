@@ -71,6 +71,7 @@ domains, ADK mapping, recipes in this repo, related patterns.**
 | D2 | Long-term memory | Remember users, episodes and learned procedures across sessions |
 | D3 | World-state snapshot | Events are triggers; a live state store is the truth |
 | D4 | Context engineering | Curate exactly what enters the context window, and when |
+| D5 | Skills (progressive disclosure) | Package procedures as skills and load them only when needed |
 
 ### [6. Human–AI collaboration patterns](06-human-collaboration-patterns.md)
 | ID | Pattern | One-line intent |
@@ -79,6 +80,7 @@ domains, ADK mapping, recipes in this repo, related patterns.**
 | E2 | Human on the loop | Agent acts; people monitor and can override |
 | E3 | Escalation to human | Agent recognises its limits and hands over with context |
 | E4 | Progressive autonomy | Autonomy is earned step by step, with evidence |
+| E5 | Staged generative UI | Answer with structured widgets, staged and emitted once per turn |
 
 ### [7. Safety, security and governance patterns](07-safety-governance-patterns.md)
 | ID | Pattern | One-line intent |
@@ -110,7 +112,15 @@ caching, reliability, staged rollout) are in
 | [small-business-loan-agent](../../contrib/python/small-business-loan-agent) | B3 coordinator, E1 approval with pause and resume |
 | [cross-session-memory](../../core/python/cross-session-memory) | D2 long-term memory (Memory Bank) |
 | [oauth-user-consent-flow](../../core/python/oauth-user-consent-flow) | F2 user-scoped identity (OAuth on behalf of the user) |
-| [code-security-fixer](../../contrib/python/code-security-fixer) | A4 generator with a deterministic validator, F4 sandboxed checks |
+| [code-security-fixer](../../contrib/python/code-security-fixer) | A4 generator with a deterministic validator, B5 loop on a graph `Workflow`, F4 sandboxed checks |
+| [evolutionary-llm-optimizer](../../contrib/python/evolutionary-llm-optimizer) | A4 verifier-guided search, B5 loop, F7 evaluation budget |
+| [agent-skills-tutorial](../../contrib/python/agent-skills-tutorial) | D5 skills with progressive disclosure |
+| [staged-ui-widgets](../../contrib/python/staged-ui-widgets) | E5 staged generative UI (A2UI) |
+| [long-horizon-harness](../../core/python/long-horizon-harness) | C5 durable agent, D2 self-improving memory, D4 compaction, D5 skills, F4 per-user sandbox, F7 halts, C7 A2A |
+| [ambient-quality-agent](../../core/python/ambient-quality-agent) | C4 ambient agent, G1 production evaluation, G2 observability |
+| [rag-vector-search](../../core/python/rag-vector-search), [multiformat-hybrid-rag](../../contrib/python/multiformat-hybrid-rag), [high-volume-document-analyzer](../../contrib/python/high-volume-document-analyzer) | A5 agentic RAG (ingestion pipelines, hybrid search, batched reading) |
+| [brand-search-optimization](../../contrib/python/brand-search-optimization) | C8 computer use, B3 coordinator |
+| [genmedia-for-commerce](../../core/python/genmedia-for-commerce) | A4 judge model checks output fidelity, E1 confirm before generating |
 
 ### Retired recipes (†)
 
@@ -137,10 +147,12 @@ These recipes were removed from the upstream repository. Links marked † point 
   **Workflow** means code-defined control flow. Most production systems are
   workflows containing a few agents.
 - Diagrams use Mermaid and render on GitHub.
-- ADK names (`LlmAgent`, `SequentialAgent`, `LoopAgent`, `AgentTool`, …) are
-  from ADK 1.x and are still available in 2.x. ADK 2.x adds a graph-based
-  `Workflow` (nodes, edges, joins, retries) that can express several
-  orchestration patterns explicitly. Check the
+- Where a pattern is code-defined flow, the "In ADK" notes name the ADK 2.x
+  graph `Workflow` first: plain functions and single-turn `Agent`s as nodes,
+  `edges=[...]` with conditional routes, `RequestInput` to pause for a person,
+  joins and retries. This is how the newer recipes in this repo are built. The
+  1.x names (`LlmAgent`, `SequentialAgent`, `LoopAgent`, `AgentTool`, …) are
+  still available in 2.x. Check the
   [ADK docs](https://google.github.io/adk-docs/) for the version you use.
 - Examples span four domain lenses: **Business**, **Personal**, **Societal**
   (public sector, health, education, civic) and **Environmental** (climate,

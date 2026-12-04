@@ -75,7 +75,7 @@ flowchart TB
 | Tools | How does it act and observe? | Function tools, `AgentTool`, `MCPToolset`, built-in tools |
 | Knowledge | What does it know that the model doesn't? | RAG tools, search grounding |
 | State and memory | What does it remember, and for how long? | Session `state`, `output_key`, `MemoryService`, external stores |
-| Orchestration | Who decides the next step? | `SequentialAgent`, `ParallelAgent`, `LoopAgent`, `sub_agents`, 2.x `Workflow` |
+| Orchestration | Who decides the next step? | ADK 2.x graph `Workflow` (edges, function nodes, `RequestInput`); `SequentialAgent`, `ParallelAgent`, `LoopAgent`, `sub_agents` |
 | Guardrails | What is blocked or checked automatically? | Callbacks, plugins, policy code |
 | Human oversight | Where do people approve, monitor or take over? | Tool confirmation, long-running tools, approval queues |
 | Evaluation | How do we know it works, and keeps working? | `adk eval`, eval sets, LLM-as-judge |

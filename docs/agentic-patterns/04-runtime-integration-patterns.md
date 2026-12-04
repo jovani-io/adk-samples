@@ -201,6 +201,7 @@ from camera traps and acoustic sensors.
 
 **In ADK.** Cloud Scheduler → Cloud Run job or Agent Engine invoking the
 agent; results to email, chat or a ticketing system.
+**In this repo.** [ambient-quality-agent](../../core/python/ambient-quality-agent) (runs beside a production agent on a schedule or after each deployment, and tracks recurring defects as insights), [long-horizon-harness](../../core/python/long-horizon-harness) (scheduled routines that run as persisted chats).
 **Related.** C2, E2, F7.
 
 ---
@@ -250,7 +251,9 @@ measurements and auditor sign-off.
 **In ADK.** `LongRunningFunctionTool` for operations that complete later;
 persistent session services (database, Vertex AI); `App(resumability_config=...)`
 for resumable invocations. For complex flows, use an ADK 2.x graph `Workflow`
-or an external engine (Cloud Workflows, Temporal).
+(a node can pause for a person with `RequestInput`) or an external engine
+(Cloud Workflows, Temporal).
+**In this repo.** [ambient-expense-agent](../../core/python/ambient-expense-agent) (workflow pauses with `RequestInput` until a reviewer decides), [long-horizon-harness](../../core/python/long-horizon-harness) (resumable sessions, history compaction, background sub-agents).
 **Related.** E1, A3, D1, F6.
 
 ---
@@ -342,6 +345,7 @@ grid operator and home-battery aggregator agents coordinating demand response.
 
 **In ADK.** `RemoteA2aAgent` (consume a remote agent as a sub-agent) and `to_a2a`
 (expose an ADK agent), installed with the `a2a` extra.
+**In this repo.** [long-horizon-harness](../../core/python/long-horizon-harness) (other agents and scripts drive it over A2A).
 **Related.** B3, C6, F2, F3.
 
 ---
@@ -379,5 +383,5 @@ monitoring sites that have no API.
 
 **In ADK.** `ComputerUseToolset` with a `BaseComputer` implementation that drives
 a sandboxed browser (for example, Playwright in a container).
-**In this repo.** [personalized-shopping](https://github.com/google/adk-recipes/tree/b1910c646c3b12d6ad02ab2b0b506af31dc89ab4/python/agents/personalized-shopping)† (web-environment navigation).
+**In this repo.** [brand-search-optimization](../../contrib/python/brand-search-optimization) (Gemini Computer Use reads retail search results), [personalized-shopping](https://github.com/google/adk-recipes/tree/b1910c646c3b12d6ad02ab2b0b506af31dc89ab4/python/agents/personalized-shopping)† (web-environment navigation).
 **Related.** F3, F4, E1.

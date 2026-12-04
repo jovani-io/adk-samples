@@ -28,6 +28,7 @@ flowchart TB
 | Long-term memory (D2) | One user or organisation | Months to years | Preferences, past cases, learned procedures |
 | World state (D3) | The domain | Live | Inventory, fleet positions, account balances |
 | Knowledge base (A5) | Everyone with access | Versioned | Policies, manuals, research |
+| Skills (D5) | One agent or team | Versioned | Procedures, checklists, scripts loaded on demand |
 
 ---
 
@@ -116,7 +117,7 @@ farm advisor remembering each field's history.
 **In ADK.** `MemoryService` (`InMemoryMemoryService` for development,
 `VertexAiMemoryBankService` for managed memory); `load_memory` and
 `preload_memory` tools; save sessions to memory when they end.
-**In this repo.** [cross-session-memory](../../core/python/cross-session-memory) (Memory Bank, saved by an `after_agent_callback`).
+**In this repo.** [cross-session-memory](../../core/python/cross-session-memory) (Memory Bank, saved by an `after_agent_callback`), [long-horizon-harness](../../core/python/long-horizon-harness) (self-improvement: saves what is worth remembering in the background, and a nightly pass consolidates memories across sessions).
 **Related.** D4, F3, F2.
 
 ---
@@ -199,5 +200,71 @@ open orders. *Personal:* email agent summarising long threads before drafting.
 
 **In ADK.** `include_contents="none"` for stateless sub-agents; `AgentTool` for
 isolated context; `before_model_callback` to edit requests; App-level
-`events_compaction_config` and `context_cache_config` (check your ADK version).
-**Related.** D1, D2, A5, G4, F3.
+`events_compaction_config` and `context_cache_config` (check your ADK version);
+`SkillToolset` for instructions loaded on demand (D5).
+**In this repo.** [long-horizon-harness](../../core/python/long-horizon-harness) (summarises old turns so context stays on what is current), [code-security-fixer](../../contrib/python/code-security-fixer) (`include_contents="none"`: the patch agent sees only its typed request).
+**Related.** D1, D2, D5, A5, G4, F3.
+
+---
+
+## D5. Skills (progressive disclosure)
+
+> **Intent:** package each capability as a skill (instructions, scripts and
+> reference files) and load it into context only when the task needs it.
+
+**Problem.** A general-purpose agent needs many playbooks: an SEO checklist, a
+house style, a migration procedure. Putting all of them in the system prompt
+bloats every call, confuses the model and makes each playbook hard to own and
+update. Splitting them into separate agents (B3) adds hops and loses the
+conversation.
+
+```mermaid
+flowchart LR
+    Q([Request]) --> A{Agent}
+    A -->|L1: list_skills| IDX[(Skill index:<br/>names + one-line descriptions)]
+    IDX --> A
+    A -->|L2: load_skill| SK[Full instructions<br/>for one skill]
+    SK --> A
+    A -->|L3: load_skill_resource| RES[Reference files,<br/>scripts, templates]
+    RES --> A
+    A --> Out([Answer])
+```
+
+**How it works**
+- Only the skill index (name and one-line description per skill) is always in
+  context. This is level 1.
+- When a request matches a skill, the agent loads its full instructions (level
+  2), and only if needed its reference files or scripts (level 3).
+- Skills live in folders (for example a `SKILL.md` per skill) with an owner and
+  a version, so domain experts can improve them without touching agent code.
+
+**Use when.** One agent needs many specialised procedures, only a few of which
+apply to any one request; or experts outside the engineering team own the
+procedures.
+**Avoid when.** There are only one or two procedures (put them in the
+instructions), or a capability needs its own tools, permissions or model (use a
+sub-agent, B3).
+
+**Trade-offs.** Smaller, cheaper context and procedures that can be owned and
+versioned separately. Costs an extra tool call or two per skill, and quality
+depends on the skill descriptions: a vague description means the right skill is
+never loaded.
+
+**Production checklist**
+- [ ] Every skill has an owner, a version and a description written for the model to match on.
+- [ ] Skills from outside the organisation are reviewed before use; their content is untrusted (F3) and their scripts run in a sandbox (F4).
+- [ ] Evals check that the right skill loads for each kind of request (G1).
+- [ ] Agents that create new skills (meta skills) need human review before those skills are enabled (E1).
+
+**Examples.** *Business:* a support agent loading the refund playbook only for
+refund requests. *Personal:* a writing assistant with skills for cover
+letters, blog posts and formal complaints. *Societal:* a caseworker assistant
+with one skill per benefit programme, maintained by programme staff.
+*Environmental:* a field-survey assistant with one skill per survey protocol
+(birds, water quality, soil).
+
+**In ADK.** `SkillToolset` (from `google.adk.tools.skill_toolset`) generates
+`list_skills`, `load_skill` and `load_skill_resource`; skills can be defined
+inline in Python or loaded from folders with `load_skill_from_dir`.
+**In this repo.** [agent-skills-tutorial](../../contrib/python/agent-skills-tutorial) (inline, file-based, external and meta skills), [long-horizon-harness](../../core/python/long-horizon-harness) (skills dropped into the workspace are picked up mid-session).
+**Related.** D4, B3, F3, F4.

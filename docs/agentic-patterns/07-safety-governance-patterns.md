@@ -165,7 +165,7 @@ journalists. *Environmental:* running climate-model post-processing scripts.
 
 **In ADK.** `BuiltInCodeExecutor` (model-side execution), `VertexAiCodeExecutor`
 (managed sandbox); avoid `UnsafeLocalCodeExecutor` outside development.
-**In this repo.** [data-science](https://github.com/google/adk-recipes/tree/b1910c646c3b12d6ad02ab2b0b506af31dc89ab4/python/agents/data-science)†.
+**In this repo.** [long-horizon-harness](../../core/python/long-horizon-harness) (per-user sandbox; secrets injected into commands, never shown to the model), [code-security-fixer](../../contrib/python/code-security-fixer) and [evolutionary-llm-optimizer](../../contrib/python/evolutionary-llm-optimizer) (model output runs in a resource-limited subprocess), [data-science](https://github.com/google/adk-recipes/tree/b1910c646c3b12d6ad02ab2b0b506af31dc89ab4/python/agents/data-science)†.
 **Related.** C8, F2, F7.
 
 ---
@@ -256,6 +256,8 @@ plugins that write events to an audit store.
 rate-limited to avoid overwhelming services. *Environmental:* control agent
 for building HVAC falling back to a safe default schedule.
 
-**In ADK.** `LoopAgent(max_iterations=...)`; `RunConfig(max_llm_calls=...)`;
-plugins or callbacks that count calls and costs; feature flags checked in tools.
+**In ADK.** `LoopAgent(max_iterations=...)` or a budget kept in state by a graph
+`Workflow` node; `RunConfig(max_llm_calls=...)`; plugins or callbacks that count
+calls and costs; feature flags checked in tools.
+**In this repo.** [long-horizon-harness](../../core/python/long-horizon-harness) (iteration-budget, no-progress and repeated-failure halts).
 **Related.** E2, E4, G5.

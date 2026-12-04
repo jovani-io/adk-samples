@@ -12,6 +12,7 @@ accountability, trust and compliance are won or lost.
 | E2 Human on the loop | Monitors, can override | Acts | Medium, reversible |
 | E3 Escalation | Takes over | Recognises its limits, hands over | Any |
 | E4 Progressive autonomy | Grants trust over time | Earns it with evidence | Changes over time |
+| E5 Staged generative UI | Sees, compares and acts through widgets | Stages structured UI, emitted once per turn | Any user-facing agent |
 
 ---
 
@@ -75,8 +76,9 @@ operator.
 
 **In ADK.** `FunctionTool(..., require_confirmation=True)` (or a function that
 decides per call) for built-in confirmation; `LongRunningFunctionTool` for
-approvals that complete later; or custom propose tools plus an approval
-service (as in realtime-logistics).
+approvals that complete later; in an ADK 2.x graph `Workflow`, a node that
+yields `RequestInput` to pause until a person answers; or custom propose tools
+plus an approval service (as in realtime-logistics).
 **In this repo.** [realtime-logistics](../../contrib/python/realtime-logistics) (`actions.py`), [order-processing](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/order-processing)†, [deep-search](../../core/python/deep-search) (plan approval), [ambient-expense-agent](../../core/python/ambient-expense-agent) (review of high-value expenses), [small-business-loan-agent](../../contrib/python/small-business-loan-agent) (pause for approval, then resume).
 **Related.** F5, F6, D3, C5.
 
@@ -177,3 +179,66 @@ classification in records offices. *Environmental:* irrigation scheduling from
 advisory to automatic within water-budget limits.
 
 **Related.** E1, E2, G6, F7.
+
+---
+
+## E5. Staged generative UI
+
+> **Intent:** the agent answers with structured interface elements (cards,
+> tables, timelines, forms) that a staging layer decides to show, update or
+> withhold, instead of tools rendering them directly.
+
+**Problem.** Plain text is a poor way to compare options, approve a proposal
+or fill in details. Letting tools render widgets as soon as they run works for
+one widget, but breaks across turns: widgets can't be shown again without
+recomputing, two tools can send the same widget twice, the order depends on the
+model's tool calls, and an unchanged widget is resent as if it were new.
+
+```mermaid
+flowchart LR
+    T1[Tool: search] -->|payload| ST[(Staged widgets<br/>in session state)]
+    T2[Tool: compare] -->|payload| ST
+    T3[Tool: show_again] -->|flag| ST
+    ST --> F[End-of-turn flush<br/>dedupe, order, suppress unchanged]
+    F --> UI[Client renders<br/>widgets beside the reply]
+    F --> LOG[Outcome per widget:<br/>emitted or why not]
+```
+
+**How it works**
+- Tools never render. Each one writes a widget payload into session state and
+  returns a short text summary to the model.
+- One step at the end of the turn converts what was staged and emits it, in a
+  declared order, once per widget id.
+- Because payloads outlive the turn, a later request ("show me those again")
+  re-emits without recomputing, and an update that changes nothing is
+  suppressed.
+- The flush records why each widget was or wasn't sent, which answers "why is
+  my widget missing?".
+
+**Use when.** Users compare, choose or approve things (products, plans, routes,
+proposals); the same widget is revisited or updated over several turns; or the
+same agent serves several front ends.
+**Avoid when.** Answers are short text, or a single widget per turn is enough;
+tools can then render directly.
+
+**Trade-offs.** Faster decisions and fewer misunderstandings for users, and
+predictable, testable UI behaviour. Costs a staging layer, a widget schema
+shared with every client, and accessibility work for each widget type.
+
+**Production checklist**
+- [ ] Widgets are declarative data (a schema such as A2UI), never generated code or HTML.
+- [ ] Only one place in the code emits widgets; a test fails if a tool renders directly.
+- [ ] Every widget has a text equivalent for screen readers and text-only channels.
+- [ ] Actions taken through a widget (approve, buy) go through the same policy gates as text requests (F5, E1).
+
+**Examples.** *Business:* a procurement agent showing a supplier comparison
+table with an approve button (E1). *Personal:* a shopping assistant with
+product cards and a delivery timeline. *Societal:* a benefits assistant
+showing an eligibility checklist the applicant can fill in. *Environmental:*
+a home-energy coach showing a usage chart and the savings from each option.
+
+**In ADK.** Tools write payloads to state through `ToolContext`; an
+`after_agent_callback` emits them with `render_ui_widget`; A2UI as the widget
+format; long-horizon-harness streams structured UI parts over A2A (C7).
+**In this repo.** [staged-ui-widgets](../../contrib/python/staged-ui-widgets) (A2UI product cards, comparison table, delivery timeline, spend chart).
+**Related.** E1, D1, C7, F5.

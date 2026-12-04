@@ -40,7 +40,7 @@ flowchart LR
 - [ ] Some evals stay hidden from the improvement loop, to avoid overfitting.
 
 **In ADK.** `adk eval` with eval sets (`*.test.json` / `*.evalset.json`), `AgentEvaluator` in pytest, criteria such as tool trajectory and response match; the ADK web UI to create eval cases from sessions.
-**In this repo.** Most recipes include `eval/` folders (for example [llm-auditor](../../contrib/python/llm-auditor/eval)).
+**In this repo.** Most recipes include `eval/` folders (for example [llm-auditor](../../contrib/python/llm-auditor/eval)). [ambient-quality-agent](../../core/python/ambient-quality-agent) evaluates *production* conversations continuously, with LLM review and deterministic checks.
 
 ---
 
@@ -56,8 +56,9 @@ flowchart LR
 - [ ] Tools to replay a trace for debugging.
 
 **In ADK.** OpenTelemetry instrumentation (export to Google Cloud with
-`--otel_to_cloud`; older versions use `--trace_to_cloud`); ADK web UI event and trace view; third-party
-observability integrations.
+`--otel_to_cloud`; older versions use `--trace_to_cloud`); ADK web UI event and trace view; the BigQuery
+Agent Analytics plugin; third-party observability integrations.
+**In this repo.** [ambient-quality-agent](../../core/python/ambient-quality-agent) reads traces from BigQuery or Cloud Telemetry and groups failures into new, recurring or resolved insights.
 
 ---
 

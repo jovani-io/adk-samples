@@ -18,7 +18,9 @@ templates into your design doc.
 - [ ] Data flow diagram with trust boundaries and untrusted inputs marked.
 - [ ] State is designed: session state (D1), memory (D2), world state (D3); schemas defined.
 - [ ] Trigger path designed: request, event (with filter), schedule, or live.
-- [ ] Context budget per model call estimated (D4).
+- [ ] Context budget per model call estimated (D4); procedures loaded on demand as skills where there are many (D5).
+- [ ] Where output can be checked by code, a deterministic verifier decides, not the model (A4).
+- [ ] Agent-rendered UI is staged, has text equivalents, and its actions pass the same policy gates (E5, F5).
 
 ### Control and safety
 - [ ] Oversight level set per action (E1, E2 or autonomous) and the autonomy ramp planned (E4).

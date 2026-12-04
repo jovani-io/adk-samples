@@ -18,7 +18,7 @@ design towards particular patterns.
 | **Data freshness** | static docs → second-by-second | C2, C3, D3 |
 | **Initiative** | answers when asked → acts on its own | C4, C2, E2 |
 | **Duration** | seconds → days or weeks | C5, D1, durable state |
-| **Breadth of expertise** | one skill → many domains | A2, B3, C7 |
+| **Breadth of expertise** | one skill → many domains | A2, B3, C7, D5 |
 | **Adversarial exposure** | internal trusted data → public, untrusted content | F1, F3, F4, F2 |
 
 Also note the **non-functional targets**: p95 latency, cost per task, volume
@@ -70,11 +70,13 @@ adjust.
 | **Document pipeline** | C1 or C2 + B1 + B2 + A4 + F5 + E1 (exceptions only) | Invoices, claims, permits, contracts, research screening |
 | **Research and synthesis** | A3 + B3 + B2 + A5 + A4 + D1 | Market research, literature review, due diligence, policy analysis |
 | **Operations copilot** | C2 + D3 + A1 + E1 + F7 + F6 | Logistics, IT incidents, grid operations, fraud ops |
-| **Personal agent** | C1 + C4 + D2 + C6 + F2 + E1 | Inbox and calendar, finances, travel, health routines |
+| **Personal agent** | C1 + C4 + D2 + D5 + C6 + F2 + E1 | Inbox and calendar, finances, travel, health routines |
 | **Creative production** | B1 + B5 + A4 + B6 + E1 | Marketing content, design variants, code generation |
 | **Real-time conversational** | C3 + A2 + A1 + D2 + F1 + E3 | Voice support, tutoring, accessibility assistants |
 | **Cross-organisation network** | C7 + B3 + F2 + F6 + F3 | Supply-chain partners, inter-agency services, marketplaces |
 | **Autonomous monitor** | C4 + C2 + D3 + A4 + E2 + F7 + E4 | Compliance monitoring, environmental sensing, security |
+| **Verified optimiser** | B1 + B5 + A4 (deterministic verifier) + F4 + F7 + E1 | Code fixes, query and cost tuning, configuration search |
+| **Guided commerce** | C1 + A1 + A5 + D1 + E5 + E1 | Shopping, plan comparison, booking, self-service applications |
 
 ## 1.4 Matching autonomy to risk
 
@@ -96,7 +98,9 @@ needs approval, a policy gate and an audit record.
 | Anti-pattern | Symptom | Fix |
 | --- | --- | --- |
 | **Agent for everything** | Slow, costly, flaky runs for tasks with fixed steps | Turn the fixed parts into a workflow (B1/B2); keep agents for judgement |
-| **The god agent** | One prompt with 40 tools and 5 jobs; tools picked wrongly | Split by job with A2 or B3; keep about 10–15 tools per agent |
+| **The god agent** | One prompt with 40 tools and 5 jobs; tools picked wrongly | Split by job with A2 or B3; keep about 10–15 tools per agent; load procedures on demand as skills (D5) |
+| **The model grades itself** | The same model writes and approves its own output | A separate critic (A4), or better, a deterministic verifier |
+| **Tools that render UI** | Duplicate or missing widgets; order changes run to run | Stage widgets in state and emit them once per turn (E5) |
 | **Multi-agent theatre** | Many "personas" chatting with no clear benefit | Every agent needs a distinct tool set, context or model; otherwise merge |
 | **LLM on every event** | Bill grows with traffic; same incident analysed 50 times | Filter, deduplicate and aggregate before the model (C2) |
 | **Prompt as policy** | "Never refund over $500" is written only in the prompt | Enforce in code (F5); the prompt only explains it |

@@ -245,11 +245,20 @@ three times the cost and latency.
 - *Societal:* plain-language rewrites of public notices checked for readability and accuracy.
 - *Environmental:* sustainability-report claims checked against source data to catch greenwashing.
 
-**In ADK.** `SequentialAgent(sub_agents=[generator, critic, reviser])` with
-`output_key` passing drafts through state, or `after_model_callback` for
-lightweight checks.
+**Variant: verifier-guided search.** When correctness can be checked by code
+(tests pass, a query returns the same rows, a schema validates), replace the
+LLM critic with a **deterministic verifier** and let the generator propose many
+candidates. Code keeps the best verified ones and feeds the verifier's reasons
+back to the generator until a budget is spent. The model never grades its own
+work, so quality is as strong as the verifier, not the critic's judgement.
 
-**In this repo.** [llm-auditor](../../contrib/python/llm-auditor) (critic → reviser with search grounding), [image-scoring](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/image-scoring)†.
+**In ADK.** ADK 2.x graph `Workflow`: the generator is a single-turn `Agent`
+(`mode="single_turn"`, `output_schema`) and the critic or verifier is a function
+node, with conditional edges back to the generator. In 1.x style:
+`SequentialAgent(sub_agents=[generator, critic, reviser])` with `output_key`
+passing drafts through state, or `after_model_callback` for lightweight checks.
+
+**In this repo.** [llm-auditor](../../contrib/python/llm-auditor) (critic → reviser with search grounding), [code-security-fixer](../../contrib/python/code-security-fixer) (Bandit and exploit tests gate every patch), [evolutionary-llm-optimizer](../../contrib/python/evolutionary-llm-optimizer) (verifier-guided search over SQL rewrites), [genmedia-for-commerce](../../core/python/genmedia-for-commerce) (judge model checks product fidelity), [image-scoring](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/image-scoring)†.
 
 **Related.** B5, B6, G1, F1.
 
@@ -314,6 +323,6 @@ costlier. Retrieval quality (chunking, metadata, freshness) sets the ceiling.
 **In ADK.** `VertexAiRagRetrieval` tool, search grounding tools, custom
 retrieval functions, `MCPToolset` for enterprise sources.
 
-**In this repo.** [rag-agent-search](../../core/python/rag-agent-search).
+**In this repo.** [rag-agent-search](../../core/python/rag-agent-search), [rag-vector-search](../../core/python/rag-vector-search) (with an ingestion pipeline), [multiformat-hybrid-rag](../../contrib/python/multiformat-hybrid-rag) (contextual chunking, hybrid semantic and keyword search), [high-volume-document-analyzer](../../contrib/python/high-volume-document-analyzer) (reads a large corpus in batches).
 
 **Related.** A1, D4, F2, F3.
