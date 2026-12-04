@@ -21,6 +21,7 @@ success. Use them as starting points and adjust with the method in
 | 8.10 | Sustainability (ESG) reporting | Environmental / business | Research and synthesis + critic |
 | 8.11 | Regenerative farming advisor | Environmental / personal | Ambient + personal agent |
 | 8.12 | Scientific literature review | Research | Research and synthesis |
+| 8.13 | Remote patient monitoring and care escalation | Societal / health | Operations copilot + escalation |
 
 ---
 
@@ -305,3 +306,74 @@ counts in state) → F6 (reproducible log).
 **KPIs.** Screening recall compared with human reviewers, time saved,
 extraction accuracy, reproducibility.
 **In this repo.** [academic-research](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/academic-research)†, [deep-search](../../core/python/deep-search).
+
+---
+
+## 8.13 Remote patient monitoring and care escalation (Societal / health)
+
+**Job story.** When a patient with a long-term condition (heart failure, COPD,
+diabetes, recovery after surgery) is monitored at home, spot worrying trends
+early, check in with the patient, and bring the right clinician in at the
+right time, so problems are caught before they become emergency admissions.
+
+**Pattern stack.** C2 (readings from home devices and patient-reported
+symptoms) → filter before the LLM (per-patient thresholds, trends over days,
+missing readings) → D3 (patient state: latest readings, care plan,
+medications, recent contacts) → F5 (red-flag rules in code) → A1 triage agent
+with read-only tools → A5 (the care team's protocols, with citations) → C1 or
+C3 (check-in with the patient by chat or voice) → E3 (escalation to the nurse
+worklist) → E1 (clinicians decide every care-plan change) → F2
+(patient-scoped access) → D2 (only with consent) → F6 → G1 (clinician-reviewed
+evals) → G5 (rules still alert the nurse if the model is unavailable).
+
+```mermaid
+flowchart LR
+    Dev[[Home devices<br/>weight, BP, SpO2, glucose]] --> Filt
+    PRO[[Patient-reported<br/>symptoms]] --> Filt
+    Filt[Per-patient thresholds<br/>trends, missing data] --> PS[(Patient state D3<br/>readings, care plan, meds)]
+    Filt -->|red flag| Rule{Red-flag rules F5}
+    Rule -->|urgent| Urg[Emergency advice to patient<br/>+ page on-call nurse]
+    Filt -->|concerning trend| Ag[Triage agent A1<br/>protocols A5]
+    Ag -->|read| PS
+    Ag <-->|check-in questions| Pt([Patient])
+    Ag -->|summary + suggested action| Q[Nurse worklist E3]
+    Q --> Nurse([Nurse or clinician decides E1])
+    Nurse -->|care-plan change| EHR[(Health record)]
+```
+
+| Action | Oversight |
+| --- | --- |
+| Remind the patient to take a reading, ask check-in questions from the care plan | Autonomous within the care plan, logged (F6) |
+| Tell the patient to seek urgent or emergency care | Deterministic red-flag rules only (F5); the model can add urgency but never removes it |
+| Add a patient to the nurse worklist with a summary | Autonomous; nurses review the list (E2) |
+| Close an alert as "no action needed" | Nurse only |
+| Change medication, dose, thresholds or the care plan | Clinician decides (E1); the agent prepares the summary and evidence |
+
+**Design notes.**
+- **Escalation is one-way.** The agent may escalate on its own, but only a
+  person can de-escalate. A reassuring conversation never cancels a red flag.
+- **Alert fatigue is the main failure mode.** Combine readings into one case
+  per patient per day, remove duplicates, and rank the worklist by risk. This
+  is the same filter-before-the-LLM idea as in C2.
+- **Missing data is a signal.** No readings for two days triggers a check-in,
+  not silence.
+- **Thresholds belong to the care team.** They are set per patient, versioned
+  and changed only by clinicians. Patient messages are clinically important
+  but untrusted for tool use (F3), so free text can't change thresholds.
+- **Always a route to a person.** Every message includes how to reach the care
+  team, in plain language and the patient's language, with accessible formats
+  for people who can't use the app (E3).
+- **Regulation comes first.** In many jurisdictions, software that triages
+  patients or recommends clinical action is regulated as a medical device.
+  Involve clinical safety, privacy and regulatory leads before design is
+  fixed, and keep data in the required region.
+
+**Key risks.** Missed deterioration; false reassurance; alert fatigue; device
+errors (for example, pulse oximeters can be less accurate on darker skin);
+automation bias; privacy breaches; widening inequity for patients without
+devices, connectivity or digital skills.
+**KPIs.** Time from a concerning reading to clinician review; emergency
+admissions and 30-day readmissions; alerts per nurse per day and the share
+that led to action; patients still taking readings after 90 days; patient
+experience; every outcome measured per subgroup (age, ethnicity, language).
+**In this repo.** [realtime-logistics](../../contrib/python/realtime-logistics) (the same event → filter → live state → propose–approve skeleton), [ambient-expense-agent](../../core/python/ambient-expense-agent) (a workflow that pauses for a reviewer), [adk-voice-agent](../../core/python/adk-voice-agent) (voice check-ins), [cross-session-memory](../../core/python/cross-session-memory) (memory across conversations).

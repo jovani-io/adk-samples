@@ -20,11 +20,11 @@ dependencies:
     - "Gemini API"
     - "Pub/Sub"
 
-# Placeholder owners: replace with the real team name and the GitHub user ID of
-# the point of contact before proposing this recipe upstream.
+# Placeholder team: replace with the real team name before proposing this
+# recipe upstream.
 ownership:
   team: "placeholder-team"
-  poc: "placeholder-github-id"
+  poc: "jovani-io"
 
 tags:
   - "event-driven"

@@ -6,7 +6,7 @@ do, streams its reasoning to a live dashboard and **proposes** reroutes, depot
 dispatches and customer messages. A dispatcher approves them before anything
 happens.
 
-The sample runs fully on a laptop with no cloud setup. It uses an in-memory
+The recipe runs fully on a laptop with no cloud setup. It uses an in-memory
 event bus and a simulated fleet, and falls back to a deterministic planner when
 no Gemini credentials are set. To use Gemini, add an API key.
 
@@ -145,12 +145,16 @@ invalidation on a stock-out, and ADK wiring.
 | Approvals | Durable workflow (Cloud Workflows or Temporal) waiting on a dispatcher |
 | `SSE` / `WebSocket` | Cloud Run service, or Firestore listeners in the UI |
 
-Ideas for extending the sample: split the agent into planner and
+Ideas for extending the recipe: split the agent into planner and
 customer-comms sub-agents, add an LLM-judged severity score in the router, or
 replace the fallback SMS with Twilio.
 
 ## Disclaimer
 
-This agent sample is provided for illustrative purposes only and is not
+This agent recipe is provided for illustrative purposes only and is not
 intended for production use. The road network, fleet and timings are
 simulated.
+
+## Author
+
+Jovani ([jovani-io](https://github.com/jovani-io))

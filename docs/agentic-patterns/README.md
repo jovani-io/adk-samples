@@ -1,5 +1,7 @@
 # Agentic Architecture Patterns: A Guidebook for Solution Designers
 
+**Author:** Jovani ([jovani-io](https://github.com/jovani-io))
+
 This guidebook is for architects and solution designers who need to decide **how
 to structure an AI agent system**, not just which model to call. It covers
 production systems in business, personal, societal, environmental and other
