@@ -113,7 +113,7 @@ templates into your design doc.
 **Examples across domains.** Business / Personal / Societal / Environmental
 
 **In ADK.** <primitives>
-**In this repo.** <samples>
+**In this repo.** <recipes>
 **Related.** <IDs>
 ```
 

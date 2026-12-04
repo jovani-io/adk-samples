@@ -64,7 +64,7 @@ species.
 
 **In ADK.** `before_model_callback`, `after_model_callback`, `before_tool_callback`,
 `after_tool_callback`; app-wide `BasePlugin`s applied to every agent.
-**In this repo.** [safety-plugins](../../python/agents/safety-plugins) (LLM-as-judge and Model Armor plugins), [customer-service](../../python/agents/customer-service), [llm-auditor](../../python/agents/llm-auditor).
+**In this repo.** [safety-plugins](../../core/python/safety-plugins) (LLM-as-judge and Model Armor plugins), [customer-service](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/customer-service)†, [llm-auditor](../../contrib/python/llm-auditor).
 **Related.** F3, F5, G1.
 
 ---
@@ -96,7 +96,7 @@ read all sensors but only reconfigure those in its assigned region.
 
 **In ADK.** Tool authentication (`auth` module, OAuth flows, credentials via
 `ToolContext`); `MCPToolset(tool_filter=...)`.
-**In this repo.** [incident-management](../../python/agents/incident-management) (dynamic identity propagation to ServiceNow).
+**In this repo.** [incident-management](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/incident-management)† (dynamic identity propagation to ServiceNow), [oauth-user-consent-flow](../../core/python/oauth-user-consent-flow) (reads Drive files on behalf of the signed-in user).
 **Related.** F3, F5, C6, C7.
 
 ---
@@ -143,7 +143,7 @@ flowchart LR
 inbox agent. *Societal:* agent summarising public consultation submissions.
 *Environmental:* agent ingesting third-party sustainability disclosures.
 
-**In this repo.** [camel](../../python/agents/camel) (CaMeL-based isolation in ADK).
+**In this repo.** [camel](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/camel)† (CaMeL-based isolation in ADK).
 **Related.** F1, F2, F5, A5, D2.
 
 ---
@@ -165,7 +165,7 @@ journalists. *Environmental:* running climate-model post-processing scripts.
 
 **In ADK.** `BuiltInCodeExecutor` (model-side execution), `VertexAiCodeExecutor`
 (managed sandbox); avoid `UnsafeLocalCodeExecutor` outside development.
-**In this repo.** [data-science](../../python/agents/data-science).
+**In this repo.** [data-science](https://github.com/google/adk-recipes/tree/b1910c646c3b12d6ad02ab2b0b506af31dc89ab4/python/agents/data-science)†.
 **Related.** C8, F2, F7.
 
 ---
@@ -201,7 +201,7 @@ in control recommendations.
 
 **In ADK.** `before_tool_callback` returning a result to block or modify a call;
 gate logic inside tool functions; external policy services.
-**In this repo.** [order-processing](../../python/agents/order-processing) (approval above a quantity threshold), [realtime-logistics](../../python/agents/realtime-logistics) (executor re-validation).
+**In this repo.** [order-processing](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/order-processing)† (approval above a quantity threshold), [realtime-logistics](../../contrib/python/realtime-logistics) (executor re-validation), [ambient-expense-agent](../../core/python/ambient-expense-agent) (auto-approve below a value threshold).
 **Related.** E1, F2, F6.
 
 ---

@@ -40,7 +40,7 @@ flowchart LR
 - [ ] Some evals stay hidden from the improvement loop, to avoid overfitting.
 
 **In ADK.** `adk eval` with eval sets (`*.test.json` / `*.evalset.json`), `AgentEvaluator` in pytest, criteria such as tool trajectory and response match; the ADK web UI to create eval cases from sessions.
-**In this repo.** Most samples include `eval/` folders (for example [llm-auditor](../../python/agents/llm-auditor/eval)).
+**In this repo.** Most recipes include `eval/` folders (for example [llm-auditor](../../contrib/python/llm-auditor/eval)).
 
 ---
 
@@ -123,7 +123,7 @@ version); caching inside tools.
 
 **In ADK.** Retry options in `generate_content_config` / model configuration;
 ADK 2.x `RetryConfig` on workflow nodes.
-**In this repo.** [realtime-logistics](../../python/agents/realtime-logistics) runs a rules-based planner with the same tools when no model is available, and its actions are idempotent.
+**In this repo.** [realtime-logistics](../../contrib/python/realtime-logistics) runs a rules-based planner with the same tools when no model is available, and its actions are idempotent.
 
 ---
 

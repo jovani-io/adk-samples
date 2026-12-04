@@ -58,7 +58,7 @@ satellite image → land-cover classification → deforestation alert.
 **In ADK.** `SequentialAgent(sub_agents=[...])` with `output_key` on each step
 and `{key}` templating in the next step's instruction. ADK 2.x: graph
 `Workflow` with `FunctionNode`s for code steps.
-**In this repo.** [llm-auditor](../../python/agents/llm-auditor), [google-trends-agent](../../python/agents/google-trends-agent).
+**In this repo.** [llm-auditor](../../contrib/python/llm-auditor), [google-trends-agent](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/google-trends-agent)†.
 **Related.** B2, D1, F5.
 
 ---
@@ -107,7 +107,7 @@ news in parallel. *Personal:* comparing flights, hotels and trains at once.
 **In ADK.** `ParallelAgent(sub_agents=[...])`, usually inside a
 `SequentialAgent` followed by a merger agent. ADK 2.x: graph `Workflow` with
 `JoinNode`.
-**In this repo.** [machine-learning-engineering](../../python/agents/machine-learning-engineering).
+**In this repo.** [machine-learning-engineering](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/machine-learning-engineering)†.
 **Related.** B6, B1, G3, F7.
 
 ---
@@ -158,7 +158,7 @@ analyst coordinating hazard, exposure and financial-impact agents.
 
 **In ADK.** Coordinator `LlmAgent(tools=[AgentTool(a), AgentTool(b)])` or
 `sub_agents=[...]` for transfer.
-**In this repo.** [travel-concierge](../../python/agents/travel-concierge), [data-science](../../python/agents/data-science), [financial-advisor](../../python/agents/financial-advisor), [academic-research](../../python/agents/academic-research), [marketing-agency](../../python/agents/marketing-agency).
+**In this repo.** [travel-concierge](https://github.com/google/adk-recipes/tree/0521e23a290f21e00c52129a7863965a676e3f95/python/agents/travel-concierge)†, [data-science](https://github.com/google/adk-recipes/tree/b1910c646c3b12d6ad02ab2b0b506af31dc89ab4/python/agents/data-science)†, [financial-advisor](../../contrib/python/financial-advisor), [academic-research](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/academic-research)†, [marketing-agency](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/marketing-agency)†.
 **Related.** A2, A3, B4, C7.
 
 ---
@@ -214,7 +214,7 @@ and solar-installation booking.
 **In ADK.** `sub_agents` on peers; the model's `transfer_to_agent` decisions
 are guided by each agent's `description`. Use `disallow_transfer_to_parent` and
 `disallow_transfer_to_peers` to constrain the paths.
-**In this repo.** [travel-concierge](../../python/agents/travel-concierge), [fomc-research](../../python/agents/fomc-research).
+**In this repo.** [travel-concierge](https://github.com/google/adk-recipes/tree/0521e23a290f21e00c52129a7863965a676e3f95/python/agents/travel-concierge)†, [fomc-research](https://github.com/google/adk-recipes/tree/fd9b4fe1e1ba5c12708331b1eb75d35e222a7dc9/python/agents/fomc-research)†.
 **Related.** A2, B3, E3, D1.
 
 ---
@@ -263,7 +263,7 @@ energy-saving target is met.
 **In ADK.** `LoopAgent(sub_agents=[generator, evaluator], max_iterations=N)`.
 The evaluator stops the loop with the `exit_loop` tool (sets
 `actions.escalate=True`).
-**In this repo.** [image-scoring](../../python/agents/image-scoring), [blog-writer](../../python/agents/blog-writer), [machine-learning-engineering](../../python/agents/machine-learning-engineering), [gemini-fullstack](../../python/agents/gemini-fullstack).
+**In this repo.** [image-scoring](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/image-scoring)†, [blog-writer](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/blog-writer)†, [machine-learning-engineering](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/machine-learning-engineering)†, [deep-search](../../core/python/deep-search).
 **Related.** A4, F7, G1.
 
 ---
@@ -360,6 +360,6 @@ board combining satellite hotspots, wind forecasts and crew positions.
 
 **In ADK.** Session `state` (small) or an external store such as Firestore or
 a database (large), with agents triggered by change events (C2). The
-[realtime-logistics](../../python/agents/realtime-logistics) world model is a
+[realtime-logistics](../../contrib/python/realtime-logistics) world model is a
 simple shared workspace.
 **Related.** C2, D3, B3.

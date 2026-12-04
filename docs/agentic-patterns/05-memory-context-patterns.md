@@ -67,7 +67,7 @@ permitting agents.
 **In ADK.** `session.state`; `output_key` on agents; `{key}` templating in
 instructions; `tool_context.state` in tools; prefixes `user:`, `app:`,
 `temp:` for scope.
-**In this repo.** [travel-concierge](../../python/agents/travel-concierge), [gemini-fullstack](../../python/agents/gemini-fullstack).
+**In this repo.** [travel-concierge](https://github.com/google/adk-recipes/tree/0521e23a290f21e00c52129a7863965a676e3f95/python/agents/travel-concierge)†, [deep-search](../../core/python/deep-search).
 **Related.** B1, B3, D4.
 
 ---
@@ -116,6 +116,7 @@ farm advisor remembering each field's history.
 **In ADK.** `MemoryService` (`InMemoryMemoryService` for development,
 `VertexAiMemoryBankService` for managed memory); `load_memory` and
 `preload_memory` tools; save sessions to memory when they end.
+**In this repo.** [cross-session-memory](../../core/python/cross-session-memory) (Memory Bank, saved by an `after_agent_callback`).
 **Related.** D4, F3, F2.
 
 ---
@@ -159,7 +160,7 @@ water levels and reservoir releases for a flood agent.
 
 **In ADK.** Tools reading from Firestore, Memorystore, Spanner or a database;
 a runtime handle shared by the tools.
-**In this repo.** [realtime-logistics](../../python/agents/realtime-logistics) (`world.py`, `actions.py`).
+**In this repo.** [realtime-logistics](../../contrib/python/realtime-logistics) (`world.py`, `actions.py`).
 **Related.** C2, B7, E1, F5.
 
 ---

@@ -8,7 +8,7 @@ settings.
 It catalogs proven patterns, explains when each one fits and when it doesn't,
 and shows how to combine them into production-grade designs. Each pattern maps
 to [Agent Development Kit (ADK)](https://google.github.io/adk-docs/) primitives
-and, where possible, to a runnable sample in this repository.
+and, where possible, to a runnable recipe in this repository.
 
 > **The core idea:** most agentic systems fail because of architecture
 > (unclear autonomy boundaries, unfiltered triggers, missing approval points,
@@ -30,7 +30,7 @@ and, where possible, to a runnable sample in this repository.
 
 Every pattern uses the same card layout: **intent, problem, structure, how it
 works, use when, avoid when, trade-offs, production checklist, examples across
-domains, ADK mapping, samples in this repo, related patterns.**
+domains, ADK mapping, recipes in this repo, related patterns.**
 
 ### [2. Single-agent and reasoning patterns](02-reasoning-patterns.md)
 | ID | Pattern | One-line intent |
@@ -95,28 +95,41 @@ Production engineering patterns (evaluation, observability, model cascades,
 caching, reliability, staged rollout) are in
 [7b. Production engineering patterns](07b-production-patterns.md) (G1–G6).
 
-## Samples in this repository by pattern
+## Recipes in this repository by pattern
 
-| Sample | Primary patterns |
+| Recipe | Primary patterns |
 | --- | --- |
-| [realtime-logistics](../../python/agents/realtime-logistics) | C2 event-driven, D3 world state, E1 propose–approve, F6 audit, G5 deterministic fallback |
-| [llm-auditor](../../python/agents/llm-auditor) | B1 sequential, A4 generator–critic |
-| [image-scoring](../../python/agents/image-scoring) | B5 refinement loop, A4 critic |
-| [blog-writer](../../python/agents/blog-writer) | B5 refinement loop, B3 coordinator |
-| [gemini-fullstack](../../python/agents/gemini-fullstack) | A3 planner–executor, E1 plan approval, B5 loop |
-| [machine-learning-engineering](../../python/agents/machine-learning-engineering) | B2 parallel, B5 loop, B1 sequential at scale |
-| [travel-concierge](../../python/agents/travel-concierge) | B3 coordinator, B4 hand-off, D1 state, C6 MCP |
-| [data-science](../../python/agents/data-science) | B3 coordinator, F4 sandboxed code execution |
-| [academic-research](../../python/agents/academic-research), [financial-advisor](../../python/agents/financial-advisor), [marketing-agency](../../python/agents/marketing-agency) | B3 coordinator with agents as tools |
-| [customer-service](../../python/agents/customer-service) | A1 tool-using agent, F1 callbacks |
-| [RAG](../../python/agents/RAG) | A5 agentic RAG |
-| [safety-plugins](../../python/agents/safety-plugins) | F1 layered guardrails (plugins, LLM-as-judge, Model Armor) |
-| [camel](../../python/agents/camel) | F3 untrusted-data isolation |
-| [software-bug-assistant](../../python/agents/software-bug-assistant) | C6 tool gateway (MCP) |
-| [incident-management](../../python/agents/incident-management) | F2 identity propagation |
-| [order-processing](../../python/agents/order-processing) | E1 approval above a threshold, F5 policy gate |
-| [realtime-conversational-agent](../../python/agents/realtime-conversational-agent) | C3 live streaming |
-| [google-trends-agent](../../python/agents/google-trends-agent) | B1 sequential pipeline |
+| [realtime-logistics](../../contrib/python/realtime-logistics) | C2 event-driven, D3 world state, E1 propose–approve, F6 audit, G5 deterministic fallback |
+| [llm-auditor](../../contrib/python/llm-auditor) | B1 sequential, A4 generator–critic |
+| [deep-search](../../core/python/deep-search) | A3 planner–executor, E1 plan approval, B5 loop |
+| [rag-agent-search](../../core/python/rag-agent-search) | A5 agentic RAG |
+| [safety-plugins](../../core/python/safety-plugins) | F1 layered guardrails (plugins, LLM-as-judge, Model Armor) |
+| [adk-voice-agent](../../core/python/adk-voice-agent) | C3 live streaming |
+| [financial-advisor](../../contrib/python/financial-advisor) | B3 coordinator with agents as tools |
+| [ambient-expense-agent](../../core/python/ambient-expense-agent) | C2 event-driven (Pub/Sub), E1 approval above a threshold, F5 policy gate |
+| [small-business-loan-agent](../../contrib/python/small-business-loan-agent) | B3 coordinator, E1 approval with pause and resume |
+| [cross-session-memory](../../core/python/cross-session-memory) | D2 long-term memory (Memory Bank) |
+| [oauth-user-consent-flow](../../core/python/oauth-user-consent-flow) | F2 user-scoped identity (OAuth on behalf of the user) |
+| [code-security-fixer](../../contrib/python/code-security-fixer) | A4 generator with a deterministic validator, F4 sandboxed checks |
+
+### Retired recipes (†)
+
+These recipes were removed from the upstream repository. Links marked † point to their last upstream version. They still illustrate the pattern well, but are no longer maintained.
+
+| Recipe | Primary patterns |
+| --- | --- |
+| [image-scoring](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/image-scoring)† | B5 refinement loop, A4 critic |
+| [blog-writer](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/blog-writer)† | B5 refinement loop, B3 coordinator |
+| [machine-learning-engineering](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/machine-learning-engineering)† | B2 parallel, B5 loop, B1 sequential at scale |
+| [travel-concierge](https://github.com/google/adk-recipes/tree/0521e23a290f21e00c52129a7863965a676e3f95/python/agents/travel-concierge)† | B3 coordinator, B4 hand-off, D1 state, C6 MCP |
+| [data-science](https://github.com/google/adk-recipes/tree/b1910c646c3b12d6ad02ab2b0b506af31dc89ab4/python/agents/data-science)† | B3 coordinator, F4 sandboxed code execution |
+| [customer-service](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/customer-service)† | A1 tool-using agent, F1 callbacks |
+| [camel](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/camel)† | F3 untrusted-data isolation |
+| [software-bug-assistant](https://github.com/google/adk-recipes/tree/3ec2724c2a42cf77d8605a2dec456c15c39d8f67/python/agents/software-bug-assistant)† | C6 tool gateway (MCP) |
+| [incident-management](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/incident-management)† | F2 identity propagation |
+| [order-processing](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/order-processing)† | E1 approval above a threshold, F5 policy gate |
+| [google-trends-agent](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/google-trends-agent)† | B1 sequential pipeline |
+| [academic-research](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/academic-research)†, [marketing-agency](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/marketing-agency)† | B3 coordinator with agents as tools |
 
 ## Conventions
 

@@ -55,7 +55,7 @@ carbon-footprint estimator API for e-commerce checkouts.
 
 **In ADK.** `adk api_server`, `get_fast_api_app`, deployment to Cloud Run or
 Vertex AI Agent Engine; `Runner.run_async` with session services.
-**In this repo.** Most samples ([customer-service](../../python/agents/customer-service), [RAG](../../python/agents/RAG), …).
+**In this repo.** Most recipes ([customer-service](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/customer-service)†, [rag-agent-search](../../core/python/rag-agent-search), …).
 **Related.** C3, C5, F2.
 
 ---
@@ -118,7 +118,7 @@ detection from satellite and sensor feeds, dispatching inspection crews.
 
 **In ADK.** Agents are invoked by your consumer code (`Runner.run_async`) on each
 trigger; Pub/Sub push to Cloud Run; Eventarc for cloud events.
-**In this repo.** [realtime-logistics](../../python/agents/realtime-logistics) (complete implementation).
+**In this repo.** [realtime-logistics](../../contrib/python/realtime-logistics) (complete implementation), [ambient-expense-agent](../../core/python/ambient-expense-agent) (Pub/Sub-triggered ADK 2.0 workflow).
 **Related.** D3, E1, C4, F7, B7.
 
 ---
@@ -163,7 +163,7 @@ assistant logging sightings by voice.
 
 **In ADK.** `Runner.run_live` with `LiveRequestQueue` and `RunConfig` (Gemini Live
 API).
-**In this repo.** [realtime-conversational-agent](../../python/agents/realtime-conversational-agent).
+**In this repo.** [adk-voice-agent](../../core/python/adk-voice-agent).
 **Related.** C1, A2, E3.
 
 ---
@@ -289,7 +289,7 @@ MCP servers wrapping climate datasets and model outputs.
 
 **In ADK.** `MCPToolset` (consume MCP servers, with `tool_filter` to limit
 tools); ADK tools can also be served as an MCP server.
-**In this repo.** [software-bug-assistant](../../python/agents/software-bug-assistant), [travel-concierge](../../python/agents/travel-concierge).
+**In this repo.** [software-bug-assistant](https://github.com/google/adk-recipes/tree/3ec2724c2a42cf77d8605a2dec456c15c39d8f67/python/agents/software-bug-assistant)†, [travel-concierge](https://github.com/google/adk-recipes/tree/0521e23a290f21e00c52129a7863965a676e3f95/python/agents/travel-concierge)†.
 **Related.** F2, F3, C7.
 
 ---
@@ -379,5 +379,5 @@ monitoring sites that have no API.
 
 **In ADK.** `ComputerUseToolset` with a `BaseComputer` implementation that drives
 a sandboxed browser (for example, Playwright in a container).
-**In this repo.** [personalized-shopping](../../python/agents/personalized-shopping) (web-environment navigation).
+**In this repo.** [personalized-shopping](https://github.com/google/adk-recipes/tree/b1910c646c3b12d6ad02ab2b0b506af31dc89ab4/python/agents/personalized-shopping)† (web-environment navigation).
 **Related.** F3, F4, E1.

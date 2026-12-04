@@ -3,8 +3,9 @@
 [← 8. Domain playbooks](08-domain-playbooks.md) · [Guide index](README.md) · Next: [10. Design review →](10-design-review.md)
 
 This chapter traces the patterns through a **runnable** system:
-[`python/agents/realtime-logistics`](../../python/agents/realtime-logistics).
-Run it locally (no cloud account needed) and watch each pattern work.
+[`contrib/python/realtime-logistics`](../../contrib/python/realtime-logistics).
+Run it locally (no cloud account needed) and watch each pattern work. All
+file names below are in its `app/` package.
 
 ## 9.1 The problem
 
@@ -65,7 +66,7 @@ flowchart LR
 | **G5** Deterministic fallback | `worker._run_rules` | The same tools, driven by rules, when no model is available |
 | **D1** Session state | `worker._run_llm` | One ADK session per worker, so the agent has continuity across events |
 | **G2** Observability | `agent.updates` stream, header counters | Every tool call is visible; raw events vs triggers vs runs vs actions |
-| Delivery layer | `server.py` | SSE for reasoning (one-way), WebSocket for map and commands (two-way) |
+| Delivery layer | `fast_api_app.py` | SSE for reasoning (one-way), WebSocket for map and commands (two-way) |
 
 ## 9.4 Key design decisions (as ADRs)
 

@@ -93,7 +93,7 @@ policy-violation rate, cost per contact.
 ## 8.3 Supply-chain disruption response (Business)
 
 See the full [case study](09-case-study-realtime-logistics.md) and the runnable
-[realtime-logistics](../../python/agents/realtime-logistics) sample.
+[realtime-logistics](../../contrib/python/realtime-logistics) recipe.
 **Stack.** C2 + D3 + A1 + E1 + F5 + F6 + F7 + G5.
 
 ---
@@ -304,4 +304,4 @@ counts in state) → F6 (reproducible log).
 
 **KPIs.** Screening recall compared with human reviewers, time saved,
 extraction accuracy, reproducibility.
-**In this repo.** [academic-research](../../python/agents/academic-research), [gemini-fullstack](../../python/agents/gemini-fullstack).
+**In this repo.** [academic-research](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/academic-research)†, [deep-search](../../core/python/deep-search).

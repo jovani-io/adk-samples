@@ -77,7 +77,7 @@ operator.
 decides per call) for built-in confirmation; `LongRunningFunctionTool` for
 approvals that complete later; or custom propose tools plus an approval
 service (as in realtime-logistics).
-**In this repo.** [realtime-logistics](../../python/agents/realtime-logistics) (`actions.py`), [order-processing](../../python/agents/order-processing), [gemini-fullstack](../../python/agents/gemini-fullstack) (plan approval).
+**In this repo.** [realtime-logistics](../../contrib/python/realtime-logistics) (`actions.py`), [order-processing](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/order-processing)†, [deep-search](../../core/python/deep-search) (plan approval), [ambient-expense-agent](../../core/python/ambient-expense-agent) (review of high-value expenses), [small-business-loan-agent](../../contrib/python/small-business-loan-agent) (pause for approval, then resume).
 **Related.** F5, F6, D3, C5.
 
 ---

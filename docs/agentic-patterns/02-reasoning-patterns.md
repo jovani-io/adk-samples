@@ -61,7 +61,7 @@ design, and cost and latency grow with the number of turns.
 tool schema), built-in tools such as `google_search`, `MCPToolset` or
 `AgentTool`. Use `ToolContext` to read or write state inside a tool.
 
-**In this repo.** [customer-service](../../python/agents/customer-service), [realtime-logistics](../../python/agents/realtime-logistics) (`tools.py`).
+**In this repo.** [customer-service](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/customer-service)†, [realtime-logistics](../../contrib/python/realtime-logistics) (`tools.py`).
 
 **Related.** A2, B3, F1, F2, F5.
 
@@ -122,7 +122,7 @@ tested separately. The cost is a misrouting risk and one more hop of latency.
 routing, use a custom `BaseAgent` or an ADK 2.x graph `Workflow` with
 conditional edges.
 
-**In this repo.** [auto-insurance-agent](../../python/agents/auto-insurance-agent), [travel-concierge](../../python/agents/travel-concierge).
+**In this repo.** [auto-insurance-agent](https://github.com/google/adk-recipes/tree/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/auto-insurance-agent)†, [travel-concierge](https://github.com/google/adk-recipes/tree/0521e23a290f21e00c52129a7863965a676e3f95/python/agents/travel-concierge)†.
 
 **Related.** B3, B4, G3, E3.
 
@@ -186,7 +186,7 @@ executor (`LoopAgent` or coordinator) that reads `{plan}` from state. ADK also
 provides `planners` (for example `BuiltInPlanner` to use the model's
 thinking).
 
-**In this repo.** [gemini-fullstack](../../python/agents/gemini-fullstack) (plan, human approval, research loop).
+**In this repo.** [deep-search](../../core/python/deep-search) (plan, human approval, research loop).
 
 **Related.** B5, E1, C5, D1.
 
@@ -249,7 +249,7 @@ three times the cost and latency.
 `output_key` passing drafts through state, or `after_model_callback` for
 lightweight checks.
 
-**In this repo.** [llm-auditor](../../python/agents/llm-auditor) (critic → reviser with search grounding), [image-scoring](../../python/agents/image-scoring).
+**In this repo.** [llm-auditor](../../contrib/python/llm-auditor) (critic → reviser with search grounding), [image-scoring](https://github.com/google/adk-recipes/tree/a9dc17718dc8aa2388a0c170263ef05d6e964147/python/agents/image-scoring)†.
 
 **Related.** B5, B6, G1, F1.
 
@@ -314,6 +314,6 @@ costlier. Retrieval quality (chunking, metadata, freshness) sets the ceiling.
 **In ADK.** `VertexAiRagRetrieval` tool, search grounding tools, custom
 retrieval functions, `MCPToolset` for enterprise sources.
 
-**In this repo.** [RAG](../../python/agents/RAG).
+**In this repo.** [rag-agent-search](../../core/python/rag-agent-search).
 
 **Related.** A1, D4, F2, F3.
