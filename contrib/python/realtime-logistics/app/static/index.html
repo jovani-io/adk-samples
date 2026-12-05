@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Dispatch Agent</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1b1f24; --muted: #5d6673; --border: #dde1e6;
+    --ok: #1a7f4b; --warn: #b26a00; --bad: #c0362c; --accent: #2457c5; --code: #f0f2f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1216; --panel: #171b21; --text: #e6e9ed; --muted: #98a2ae; --border: #2a3039;
+      --ok: #4cc38a; --warn: #f0a530; --bad: #ff6b5e; --accent: #6d9bff; --code: #20262e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; display: flex; flex-direction: column; height: 100vh; font: 14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--panel); }
+  h1 { font-size: 16px; margin: 0 8px 0 0; }
+  .pill { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  button { font: inherit; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 12px; padding: 12px 16px; flex: 1; min-height: 0; }
+  .left { display: grid; grid-template-rows: minmax(300px, 1fr) 220px; gap: 12px; min-height: 0; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  #map { flex: 1; }
+  .scroll { overflow: auto; flex: 1; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td, th { padding: 5px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; position: sticky; top: 0; background: var(--panel); }
+  .s-in_transit { color: var(--ok); } .s-at_risk { color: var(--bad); font-weight: 600; } .s-delivered { color: var(--muted); }
+  .right { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; min-height: 0; }
+  .feed { padding: 8px 12px; font-size: 13px; }
+  .ev { margin: 0 0 6px; }
+  .ev.run { border-top: 1px dashed var(--border); padding-top: 6px; color: var(--muted); }
+  .ev code { background: var(--code); padding: 1px 4px; border-radius: 4px; font-size: 12px; }
+  .ev.text { white-space: pre-wrap; background: var(--code); padding: 6px 8px; border-radius: 6px; }
+  .ev.err { color: var(--bad); }
+  .act { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .act .meta { color: var(--muted); font-size: 12px; }
+  .act .row { display: flex; gap: 6px; margin-top: 6px; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); }
+  .tag.executed { color: var(--ok); border-color: var(--ok); } .tag.failed, .tag.rejected { color: var(--bad); border-color: var(--bad); }
+  .tag.superseded { color: var(--muted); }
+  form { display: flex; gap: 6px; }
+  input { flex: 1; font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
+  .truck-icon { font-size: 11px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 4px; padding: 1px 4px; white-space: nowrap; border: 1px solid #fff; }
+  .truck-icon.risk { background: var(--bad); } .truck-icon.done { background: #7a828c; } .truck-icon.stop { background: var(--warn); }
+  @media (max-width: 900px) {
+    body { height: auto; } main { grid-template-columns: 1fr; }
+    .left { grid-template-rows: 380px 260px; } .right { grid-template-rows: 320px 320px auto; }
+    .btns { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Live Dispatch Agent</h1>
+  <span class="pill" id="clock">t+0 min</span>
+  <span class="pill" id="mode">mode: …</span>
+  <div class="stats" id="stats"></div>
+  <div class="btns" id="btns"></div>
+</header>
+<main>
+  <div class="left">
+    <section class="card"><h2>Fleet map: WebSocket /ws</h2><div id="map"></div></section>
+    <section class="card"><h2>Shipments</h2><div class="scroll"><table id="ship"></table></div></section>
+  </div>
+  <div class="right">
+    <section class="card"><h2>Agent stream: SSE /sse/agent</h2><div class="scroll feed" id="feed"></div></section>
+    <section class="card"><h2>Proposed actions (human approval)</h2><div class="scroll" id="acts"></div></section>
+    <form id="chat"><input id="q" placeholder="Ask the agent, e.g. what if Depot B runs out of PUMP-200?" autocomplete="off"><button class="primary">Ask</button></form>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+// The map is optional: if Leaflet can't load (offline), everything else still works.
+const hasMap = typeof L !== "undefined";
+let map, roadLayer;
+if (hasMap) {
+  map = L.map("map", { zoomControl: true }).setView([38.4, -121.0], 7);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    { maxZoom: 12, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+  roadLayer = L.layerGroup().addTo(map);
+} else {
+  $("map").innerHTML = '<p style="padding:12px;color:var(--muted)">Map library could not load (offline?). Fleet data still updates below.</p>';
+}
+const truckMarkers = {}, routeLines = {};
+let nodesDrawn = false;
+
+const scenarios = [["storm","Snowstorm on I-80"],["closure","Crash on CA-99"],["stockout","Depot B stock-out"],["clear","Clear roads"],["reset","Reset"]];
+for (const [k, label] of scenarios) {
+  const b = document.createElement("button"); b.textContent = label;
+  b.onclick = () => send({ type: "inject", name: k }); $("btns").appendChild(b);
+}
+
+// ---- WebSocket: world + actions in, commands out ----
+let ws;
+function connect() {
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.type === "hello") { $("mode").textContent = "mode: " + m.data.mode; actions.clear(); m.data.actions.forEach(a => actions.set(a.id, a)); renderActions(); }
+    else if (m.type === "world.snapshot") renderWorld(m.data);
+    else if (m.type.startsWith("action.")) { actions.set(m.data.id, m.data); renderActions(); }
+  };
+  ws.onclose = () => setTimeout(connect, 1500);
+}
+const send = (cmd) => ws && ws.readyState === 1 && ws.send(JSON.stringify(cmd));
+connect();
+
+function renderWorld(w) {
+  $("clock").textContent = `t+${Math.round(w.clock_min)} min`;
+  const s = w.stats;
+  $("stats").innerHTML = [
+    ["raw events", s.raw_events], ["agent triggers", s.triggers], ["agent runs", s.agent_runs],
+    ["proposed", s.actions_proposed], ["executed", s.actions_executed]
+  ].map(([k, v]) => `<span class="pill">${k}: <b>${v}</b></span>`).join("");
+
+  renderShipments(w);
+  if (!hasMap) return;
+  roadLayer.clearLayers();
+  for (const e of w.edges) {
+    const color = e.closed ? css("--bad") : e.speed_factor < 1 ? css("--warn") : "#7b8794";
+    L.polyline(e.coords, { color, weight: e.closed || e.speed_factor < 1 ? 6 : 3, opacity: .8, dashArray: e.closed ? "6 6" : null })
+      .bindTooltip(`${e.road} ${e.a}–${e.b}: ${e.condition}`).addTo(roadLayer);
+  }
+  if (!nodesDrawn) {
+    for (const [name, ll] of Object.entries(w.nodes)) L.circleMarker(ll, { radius: 3, color: "#555" }).bindTooltip(name).addTo(map);
+    nodesDrawn = true;
+  }
+  const atRisk = new Set(w.shipments.filter(s => s.status === "at_risk").map(s => s.truck_id));
+  const live = new Set();
+  for (const t of w.trucks) {
+    live.add(t.id);
+    const cls = t.status === "arrived" ? "done" : atRisk.has(t.id) ? "risk" : t.status === "stopped" ? "stop" : "";
+    const icon = L.divIcon({ className: "", html: `<span class="truck-icon ${cls}">${t.id.slice(4)}</span>`, iconSize: [24, 14] });
+    if (!truckMarkers[t.id]) truckMarkers[t.id] = L.marker(t.pos, { icon }).addTo(map);
+    truckMarkers[t.id].setLatLng(t.pos).setIcon(icon).bindTooltip(`${t.id} → ${t.path.at(-1)} · ETA ${t.eta_min == null ? "∞" : Math.round(t.eta_min)} · ${t.status}`);
+    const pts = [t.pos, ...t.path.slice(1).map(n => w.nodes[n])];
+    if (routeLines[t.id]) routeLines[t.id].setLatLngs(pts); else routeLines[t.id] = L.polyline(pts, { color: css("--accent"), weight: 2, opacity: .45 }).addTo(map);
+    routeLines[t.id].setStyle({ opacity: t.status === "arrived" ? 0 : .45, color: atRisk.has(t.id) ? css("--bad") : css("--accent") });
+  }
+  for (const id of Object.keys(truckMarkers)) if (!live.has(id)) { map.removeLayer(truckMarkers[id]); map.removeLayer(routeLines[id]); delete truckMarkers[id]; delete routeLines[id]; }
+
+}
+
+function renderShipments(w) {
+  const trucks = Object.fromEntries(w.trucks.map(t => [t.id, t]));
+  $("ship").innerHTML = "<tr><th>Shipment</th><th>Customer</th><th>Truck</th><th>Dest</th><th>ETA</th><th>SLA</th><th>Penalty</th><th>Status</th></tr>" +
+    w.shipments.map(s => {
+      const t = trucks[s.truck_id]; const eta = s.status === "delivered" ? "—" : (t?.eta_min == null ? "∞" : Math.round(t.eta_min));
+      return `<tr><td>${esc(s.id)}</td><td>${esc(s.customer)}</td><td>${esc(s.truck_id)}</td><td>${esc(s.destination)}</td>` +
+        `<td>${eta}</td><td>${Math.round(s.sla_deadline_min)}</td><td>$${s.penalty_usd}</td><td class="s-${s.status}">${s.status.replace("_", " ")}</td></tr>`;
+    }).join("");
+}
+
+// ---- actions ----
+const actions = new Map();
+function renderActions() {
+  const list = [...actions.values()].sort((a, b) => (a.status === "proposed" ? 0 : 1) - (b.status === "proposed" ? 0 : 1) || b.created - a.created);
+  $("acts").innerHTML = list.length ? list.map(a => {
+    const detail = a.kind === "reroute" ? a.params.path.join(" → ") : a.kind === "dispatch" ? `from ${a.params.depot_id}` : `“${a.params.message}”`;
+    return `<div class="act"><b>${a.id}</b> ${a.kind} <b>${esc(a.target)}</b> <span class="tag ${a.status}">${a.status}</span>
+      <div class="meta">${esc(detail)}</div><div class="meta">${esc(a.reason)}${a.result ? " · " + esc(a.result) : ""}</div>
+      ${a.status === "proposed" ? `<div class="row"><button class="primary" onclick="send({type:'approve',id:'${a.id}'})">Approve</button><button onclick="send({type:'reject',id:'${a.id}'})">Reject</button></div>` : ""}</div>`;
+  }).join("") : `<div class="act meta">No proposals yet. Inject a scenario above.</div>`;
+}
+
+// ---- SSE: agent reasoning ----
+const feed = $("feed");
+function addEv(cls, html) {
+  const d = document.createElement("div"); d.className = "ev " + cls; d.innerHTML = html; feed.appendChild(d);
+  while (feed.children.length > 300) feed.firstChild.remove();
+  feed.scrollTop = feed.scrollHeight;
+}
+const es = new EventSource("/sse/agent");
+es.addEventListener("run.started", e => { const d = JSON.parse(e.data).data; addEv("run", `▶ <b>${esc(d.trigger_type)}</b> (${esc(d.mode)})`); });
+es.addEventListener("tool.call", e => { const d = JSON.parse(e.data).data; addEv("", `🔧 <code>${esc(d.name)}(${esc(JSON.stringify(d.args)).slice(0, 160)})</code>`); });
+es.addEventListener("agent.text", e => addEv("text", esc(JSON.parse(e.data).data.text)));
+es.addEventListener("run.error", e => addEv("err", "⚠ " + esc(JSON.parse(e.data).data.error)));
+
+$("chat").onsubmit = (e) => { e.preventDefault(); const t = $("q").value.trim(); if (!t) return;
+  addEv("run", "🧑 " + esc(t)); send({ type: "chat", text: t }); $("q").value = ""; };
+</script>
+</body>
+</html>

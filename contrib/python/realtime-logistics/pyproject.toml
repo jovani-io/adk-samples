@@ -1,0 +1,41 @@
+[project]
+name = "realtime-logistics"
+version = "0.1.0"
+description = "Event-driven ADK agent that reacts to live fleet disruptions and proposes reroutes, depot dispatches and customer messages for human approval."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "google-adk[gcp]>=2.0.0,<3.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.10.6",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+pubsub = [
+    "google-cloud-pubsub>=2.25.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.4",
+    "pytest-asyncio>=0.26.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Use public PyPI as the default index for this recipe.
+[[tool.uv.index]]
+url = "https://pypi.org/simple/"
+default = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+pythonpath = "."
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

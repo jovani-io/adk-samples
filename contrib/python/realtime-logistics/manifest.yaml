@@ -1,0 +1,37 @@
+type: "standalone"   # Options: [standalone | module]
+status: "active"     # Options: [active | inactive]
+language: "python"   # Options: [python | java | go | kotlin | typescript]
+description: "Event-driven ADK agent that reacts to live fleet disruptions and proposes reroutes, depot dispatches and customer messages for human approval."
+
+deployable: true
+
+architecture:
+  agent: "single"
+  stateful: false
+  datasources:
+    - "hardcoded"
+    - "external"
+
+dependencies:
+  libraries:
+    - "ADK"
+    - "FastAPI"
+  services:
+    - "Gemini API"
+    - "Pub/Sub"
+
+# Placeholder team: replace with the real team name before proposing this
+# recipe upstream.
+ownership:
+  team: "placeholder-team"
+  poc: "jovani-io"
+
+tags:
+  - "event-driven"
+  - "pub-sub"
+  - "human-in-the-loop"
+  - "websocket"
+  - "sse"
+  - "logistics"
+
+license: "Apache-2.0"
