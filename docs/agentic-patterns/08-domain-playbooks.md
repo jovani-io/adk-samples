@@ -23,6 +23,7 @@ success. Use them as starting points and adjust with the method in
 | 8.12 | Scientific literature review | Research | Research and synthesis |
 | 8.13 | Remote patient monitoring and care escalation | Societal / health | Operations copilot + escalation |
 | 8.14 | Patient-facing symptom triage and care navigation | Societal / health | Grounded assistant + escalation |
+| 8.15 | B2B outbound sales and lead pipeline | Business | Workflow with two AI steps + propose–approve |
 
 ---
 
@@ -453,3 +454,108 @@ share of conversations completed versus handed over; time to appropriate
 care; low-urgency emergency-department visits; patient understanding of the
 advice; every measure reported per subgroup (age, sex, language).
 **In this repo.** [safety-plugins](../../core/python/safety-plugins) (guardrails before and after the model), [rag-agent-search](../../core/python/rag-agent-search) (answers grounded in approved content), [adk-voice-agent](../../core/python/adk-voice-agent) (voice conversations), [staged-ui-widgets](../../contrib/python/staged-ui-widgets) (showing care options and appointment slots as widgets, E5).
+
+---
+
+## 8.15 B2B outbound sales and lead pipeline (Business)
+
+**Job story.** When a team sells high-value, project-based services to
+organisations, find the right prospects, start conversations with polite,
+limited outreach, and hand every interested lead to a person quickly, so
+people spend their time on consultations and quotes, not cold email.
+
+**Pattern stack.** The pipeline is a **workflow** (B1) with two small AI steps;
+people run the later stages. C4 (daily batch of eligible leads) → B1 (select →
+draft → gate → send) → A5 (approved messaging only) → A4 with deterministic
+checks (opt-out line, no price) → F5 (send rules in code) → D3 (re-read the
+lead's live status before every send) → E1 for the first batches, then E4
+(spot checks, E2) → C2 (replies, bounces and form events) with a filter before
+the model → A2 (reply classifier) → E3 (point person) → F7 (send caps,
+breakers, kill switch) → F6 → G1 → G6 (dry run first).
+
+```mermaid
+flowchart LR
+    Cron[[Daily schedule C4]] --> Sel[Select due cold leads<br/>from the leads list D3]
+    Sel --> Dr[Draft email<br/>approved messaging A5]
+    Dr --> Chk{Gate in code F5<br/>cold, not suppressed,<br/>under 3 emails,<br/>opt-out line, no price}
+    Chk -- fail --> Skip[Skip + log F6]
+    Chk -- pass, early batches --> Appr([Team approves E1])
+    Chk -- pass, trusted --> Send
+    Appr --> Send[Re-check live status D3,<br/>then send, within caps F7]
+    Inbox[[Replies, bounces,<br/>opt-outs C2]] --> Rule{Opt-out rules first,<br/>then classifier A2}
+    Rule -- opt-out --> Sup[(Suppression list)]
+    Rule -- interested --> Pp([Point person within 24 h E3])
+    Rule -- unclear --> Pp
+    Rule -- out of office --> Pause[Pause sequence]
+    Rule -- bounce --> Stop[Stop + mark invalid]
+```
+
+**Stage state machine.** The dashboard owns the stage; the AI steps only
+propose changes to it. Only the transitions marked "automatic" happen without a
+person.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Prospect: added to the list
+    Prospect --> Queued: contact details complete (automatic)
+    Queued --> Contacted: gate passed, email sent (automatic)
+    Contacted --> Contacted: follow-up, up to 3 emails (automatic)
+    Contacted --> Paused: out-of-office (automatic)
+    Paused --> Contacted: return date passed (automatic)
+    Contacted --> Replied: reply classified as interested (automatic stop, person confirms)
+    Contacted --> OptedOut: opt-out (automatic, permanent)
+    Contacted --> Invalid: bounce (automatic)
+    Contacted --> Nurture: no reply after 3 emails (automatic)
+    Replied --> RFI: prospect agrees to share requirements (person confirms)
+    RFI --> Consultation: RFI complete
+    Consultation --> Quote: scope confirmed
+    Consultation --> Nurture: project 6+ months away
+    Quote --> Agreement: quote accepted
+    Quote --> Nurture: no decision at expiry
+    Agreement --> Won: signed
+    Replied --> Lost: not interested (person records reason)
+    Consultation --> Lost
+    Quote --> Lost
+    Nurture --> Queued: re-contact after 90 days (automatic)
+    OptedOut --> [*]
+    Won --> [*]
+    Lost --> [*]
+```
+
+| Action | Oversight |
+| --- | --- |
+| Draft an email | Autonomous; nothing leaves without passing the gate |
+| Send the first batches | E1: the team approves each email |
+| Send later batches | Autonomous within caps, with sampled review (E4, E2) |
+| Honour an opt-out | Automatic and immediate; code only, permanent (F5) |
+| Stop the sequence on a reply | Automatic; a person decides what the reply means |
+| Send the RFI | E1 at first; automatic only once classifier agreement with people is proven (E4) |
+| Quote, price, agreement | People only; the agent may prepare a draft for approval (E1) |
+
+**Design notes.**
+- **The model drafts and classifies; code decides.** Limits, status checks and
+  opt-outs live in code (F5), not in the prompt.
+- **Re-check before sending (D3).** A lead may have replied, opted out or
+  turned warm since the draft was written. Deduplicate by organisation and
+  domain, so a colleague of a warm contact never gets a cold email.
+- **Opt-out is the safest path, so make it the most reliable one.** Run keyword
+  rules before any model, cover variants ("stop", "remove me", a forwarded
+  reply), keep one global suppression list, and stop whenever unsure.
+- **Replies and scraped lead data are untrusted (F3).** The classifier and the
+  drafter have no tools beyond proposing; sending happens only through the gate.
+- **Protect the sending domain (F7).** Use a dedicated outreach subdomain, ramp
+  volume slowly, cap daily sends, and trip a breaker when bounces or complaints
+  spike.
+- **Don't let handoffs fall through (E3).** Alert the point person on a reply
+  and escalate if the response SLA is missed.
+- **Business contacts only, with a lawful basis.** Record where each contact
+  came from, and have whoever owns compliance confirm the rules for the regions
+  you contact.
+
+**Key risks.** Emailing a warm or ongoing lead as if cold; ignored opt-outs;
+damage to the sending domain's reputation; off-brand or inaccurate claims;
+prompt injection in replies; poor data quality in the leads list.
+**KPIs.** Reply rate and positive-reply rate; opt-out and bounce rate; time from
+positive reply to first human response; share of drafts edited or rejected;
+leads per stage and conversion between stages; cost per qualified lead.
+**In this repo.** [ambient-expense-agent](../../core/python/ambient-expense-agent) (event → workflow → human approval), [code-security-fixer](../../contrib/python/code-security-fixer) (the model proposes, code checks), [realtime-logistics](../../contrib/python/realtime-logistics) (filter before the model, re-validate at execution).
