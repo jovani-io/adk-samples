@@ -2,6 +2,9 @@
 
 **Author:** Jovani ([jovani-io](https://github.com/jovani-io))
 
+**Version:** 1.1.1 · [Changelog](CHANGELOG.md) · Reviewed 2026-12-08 against ADK 2.16 and
+[adk-recipes](https://github.com/google/adk-recipes) commit `c003b3c4`
+
 This guidebook is for architects and solution designers who need to decide **how
 to structure an AI agent system**, not just which model to call. It covers
 production systems in business, personal, societal, environmental and other
@@ -27,6 +30,7 @@ and, where possible, to a runnable recipe in this repository.
 | See complete designs for a domain | [8. Domain playbooks](08-domain-playbooks.md) |
 | See every layer in running code | [9. Case study: real-time logistics](09-case-study-realtime-logistics.md) |
 | Review a design before build or launch | [10. Design review checklist and templates](10-design-review.md) |
+| See what changed since you last read it | [Changelog](CHANGELOG.md) |
 
 ## Pattern catalog
 
@@ -159,3 +163,31 @@ These recipes were removed from the upstream repository. Links marked † point 
 - Examples span four domain lenses: **Business**, **Personal**, **Societal**
   (public sector, health, education, civic) and **Environmental** (climate,
   energy, nature).
+
+## Versioning
+
+The guide uses semantic versions (`MAJOR.MINOR.PATCH`). Every release is an
+entry in the [changelog](CHANGELOG.md), and the version above must match the
+newest entry.
+
+| Bump | When | Examples |
+| --- | --- | --- |
+| **MAJOR** | A pattern is removed, renamed or renumbered, or the card layout changes in a way that breaks references | Merging two patterns; moving B5 to a different family |
+| **MINOR** | A new pattern or playbook, or a substantive change to an existing one's guidance | Adding D5; adding playbook 8.15; changing a pattern's checklist |
+| **PATCH** | Corrections and upkeep that don't change guidance | Fixing a link, wording or a diagram; updating example recipes; adding process notes |
+
+**Stable identifiers.** Pattern IDs (A1, B3, …) and playbook numbers (8.1, …)
+are never reused. A retired pattern keeps its ID in the changelog, so a
+reference such as "use C2 here" stays meaningful in old design documents.
+
+**Release steps**
+1. Add a changelog entry above the newest one, dated, with the sections that
+   apply (Added, Changed, Fixed, Removed).
+2. Update the **Version** line at the top of this page, including the review
+   date, the ADK version and the adk-recipes commit you checked against.
+3. Check that links resolve and diagrams render.
+
+**Reviewing against upstream.** When `google/adk-recipes` or ADK changes,
+re-check the "In this repo" and "In ADK" notes against the new state: links to
+moved or retired recipes, new recipes that show a pattern, and renamed ADK
+primitives. Record the review in the version line even if nothing changed.
